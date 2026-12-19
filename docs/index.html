@@ -7,17 +7,19 @@
 <title>Patch Intelligence — Daily Microsoft update briefing</title>
 <link rel="stylesheet" href="style.css">
 <script src="app.js" defer></script>
+<script src="dashboard.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <div class="shell">
 <aside class="sidebar">
-  <a class="brand" href="#briefing" aria-label="Patch Intelligence home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Patch<span class="brand-accent">Intelligence</span><small>MICROSOFT SERVICING WATCH</small></span></a>
+  <a class="brand" href="#briefing" aria-label="Patch Intelligence home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Patch<span class="brand-accent">Intelligence</span><small>MICROSOFT UPDATE WATCH</small></span></a>
   <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-group">Menu <span aria-hidden="true">☰</span></button>
   <div id="nav-group" class="nav-group">
   <p class="nav-caption">WORKSPACE</p>
   <nav aria-label="Main navigation">
     <a href="#briefing" class="nav-link" data-view="briefing"><span aria-hidden="true">◈</span> Daily briefing</a>
+    <a href="#products" class="nav-link" data-view="products"><span aria-hidden="true">▦</span> Product dashboards</a>
     <a href="#updates" class="nav-link" data-view="updates"><span aria-hidden="true">↗</span> Update tracker</a>
     <a href="#issues" class="nav-link" data-view="issues"><span aria-hidden="true">◎</span> Known issues</a>
     <a href="#archive" class="nav-link" data-view="archive"><span aria-hidden="true">▤</span> Monthly archive</a>
@@ -31,16 +33,23 @@
 <div class="workspace">
 <header class="topbar">
  <div class="crumb"><span>Workspace</span><span aria-hidden="true">/</span><strong id="breadcrumb">Daily briefing</strong></div>
- <div class="top-tools"><span id="connection" class="pill neutral" aria-live="polite"><i></i> Loading coverage</span><button id="refresh" class="button small" type="button"><span aria-hidden="true">↻</span> Refresh</button></div>
+ <div class="top-tools"><span id="connection" class="pill neutral" aria-live="polite"><i></i> Loading coverage</span><button id="refresh" class="button small" type="button"><span aria-hidden="true">↻</span> Refresh</button><button id="theme-toggle" class="button small theme-toggle" type="button" aria-pressed="false">Dark mode</button></div>
 </header>
 <main id="content" tabindex="-1">
 <div id="announcement" role="status" aria-live="polite" class="sr-only"></div>
 <div id="error-bar" class="warning hidden" role="status"></div>
 <section id="view-briefing" aria-labelledby="briefing-title">
-  <div class="intro">
-    <div class="intro-copy"><p class="eyebrow">DAILY ENTERPRISE BRIEFING</p><h1 id="briefing-title">Your morning patch review.</h1><p id="briefing-subtitle">Public-source release changes, servicing risks and Microsoft documentation.</p></div>
+  <div class="intro briefing-hero">
+    <div class="intro-copy"><p class="eyebrow">MICROSOFT SERVICING INTELLIGENCE</p><h1 id="briefing-title">Your morning patch review.</h1><p id="briefing-subtitle">Public-source release changes, servicing risks and Microsoft documentation.</p><button id="meeting-brief" class="button hero-action" type="button"><span aria-hidden="true">▤</span> Generate meeting brief</button></div>
     <div class="date-box"><span>Briefing date</span><strong id="brief-date">Loading…</strong><small id="as-of">Waiting for source data</small></div>
   </div>
+  <nav class="briefing-jump" aria-label="Briefing shortcuts">
+    <a href="#analysis-title">AI briefing</a>
+    <a href="#overview-matrix-title">Windows builds</a>
+    <a href="#dashboards-title">Products</a>
+    <a href="#overview-timeline-title">Timeline</a>
+    <a href="#overview-issues-title">Known issues</a>
+  </nav>
   <div id="baseline" class="notice hidden"></div>
   <div class="stats-grid" aria-label="Snapshot statistics">
     <article class="stat"><p><span class="metric-icon blue" aria-hidden="true">↗</span> New records</p><strong id="count-new">—</strong><small id="count-new-note">Since previous successful observation</small></article>
@@ -48,9 +57,17 @@
     <article class="stat"><p><span class="metric-icon amber" aria-hidden="true">!</span> Known issue records</p><strong id="count-issues">—</strong><small>Collected, not necessarily still open</small></article>
     <article class="stat"><p><span class="metric-icon green" aria-hidden="true">◎</span> Source checks</p><strong id="count-sources">—</strong><small id="count-sources-note">Successful checks this run</small></article>
   </div>
+  <section class="panel overview-panel" aria-labelledby="overview-matrix-title">
+    <div class="panel-title"><div><h2 id="overview-matrix-title">Windows servicing comparison</h2><p class="panel-description">Standard and Hotpatch paths side by side.</p></div><a class="button small" href="#archive">Monthly archive <span aria-hidden="true">↗</span></a></div>
+    <div id="overview-matrix"></div>
+  </section>
+  <section class="dashboard-section" aria-labelledby="dashboards-title">
+    <div class="section-head"><div><h2 id="dashboards-title">Product dashboards</h2><p>Explore servicing details and source evidence by product.</p></div><a class="button" href="#products">All products <span aria-hidden="true">↗</span></a></div>
+    <div id="product-dashboards"></div>
+  </section>
   <div class="brief-grid">
     <article class="panel analysis-panel">
-      <div class="panel-title"><div><p class="eyebrow">BRIEFING</p><h2>What matters today</h2></div><span id="ai-status" class="pill neutral"><i></i> Awaiting data</span></div>
+      <div class="panel-title"><div><p class="eyebrow">BRIEFING</p><h2 id="analysis-title">What matters today</h2></div><span id="ai-status" class="pill neutral"><i></i> Awaiting data</span></div>
       <div id="analysis-content" class="analysis-content"><p class="muted">The briefing will appear once the first snapshot is collected.</p></div>
       <div class="panel-footer">Evidence-backed interpretation, not deployment authorization.</div>
     </article>
@@ -59,8 +76,22 @@
       <div id="product-summary" class="product-summary"></div>
     </article>
   </div>
+  <div class="insight-grid">
+    <section class="panel overview-panel" aria-labelledby="overview-timeline-title">
+      <div class="panel-title"><div><h2 id="overview-timeline-title">Release timeline</h2><p class="panel-description">Compare release dates and servicing paths.</p></div></div>
+      <div id="overview-timeline"></div>
+    </section>
+    <section class="panel overview-panel" aria-labelledby="overview-issues-title">
+      <div class="panel-title"><div><h2 id="overview-issues-title">Known issue watch</h2><p class="panel-description">Microsoft-reported status and affected versions.</p></div><a class="button small" href="#issues">All issues</a></div>
+      <div id="overview-issues"></div>
+    </section>
+  </div>
   <div class="section-head"><div><h2 id="daily-title">Latest changes</h2><p id="daily-subtitle">Changes are based on compared Microsoft source records.</p></div><a class="button" href="#updates">Explore all records <span aria-hidden="true">↗</span></a></div>
   <div id="daily-list" class="card-list"></div>
+</section>
+<section id="view-products" class="hidden" aria-labelledby="products-title">
+  <div class="section-head intro-simple"><div><h1 id="products-title">Product dashboards</h1><p>Review Microsoft servicing paths and release evidence for each product.</p></div></div>
+  <div id="products-content"></div>
 </section>
 <section id="view-updates" class="hidden" aria-labelledby="updates-title">
   <div class="section-head intro-simple"><div><p class="eyebrow">RELEASE INTELLIGENCE</p><h1 id="updates-title">Update tracker</h1><p>Search the collected Microsoft evidence by KB, CVE, build, release or product.</p></div><button class="button" type="button" id="download-records">Export JSON</button></div>
@@ -74,6 +105,7 @@
   <div class="section-head intro-simple"><div><p class="eyebrow">SERVICING HISTORY</p><h1 id="archive-title">Monthly archive</h1><p>Review a dated snapshot and return to the evidence as it appeared when collected.</p></div></div>
   <div class="panel"><div class="panel-title"><h2>Daily briefing history</h2><label class="filter-label" for="month">Month <select id="month"></select></label></div><div id="archive-list" class="archive-list"></div></div>
   <div class="panel monthly-matrix"><div class="panel-title"><div><h2>Windows servicing matrix</h2><p class="muted matrix-explainer">Release dates in the selected month from the latest retained Microsoft records. Missing fields remain unknown.</p></div></div><div id="matrix-list"></div></div>
+  <section class="panel monthly-matrix" aria-labelledby="archive-timeline-title"><div class="panel-title"><div><h2 id="archive-timeline-title">Monthly release timeline</h2><p class="panel-description">Selected month from the displayed snapshot’s retained records.</p></div></div><div id="archive-timeline"></div></section>
   <div class="panel monthly-advice"><h2>Monthly servicing checklist</h2><ol><li>Review applicable branch, product edition and servicing channel.</li><li>Match standard, baseline, hotpatch and out-of-band packages to Microsoft release history.</li><li>Track KBs, CVEs, known issues, restart state and verified builds.</li><li>Keep the original target population and investigate unresolved evidence.</li></ol><a href="https://learn.microsoft.com/en-us/windows/deployment/update/release-cycle" target="_blank" rel="noopener noreferrer">Microsoft release cycle ↗</a></div>
 </section>
 <section id="view-sources" class="hidden" aria-labelledby="sources-title">
@@ -84,6 +116,11 @@
 </main>
 </div>
 </div>
+<dialog id="meeting-dialog" aria-labelledby="meeting-dialog-title">
+  <div class="dialog-head"><div><h2 id="meeting-dialog-title">Microsoft servicing meeting brief</h2><p class="panel-description">Public-source briefing for review and discussion.</p></div><button id="meeting-close" type="button" class="button">Close</button></div>
+  <div id="meeting-content" class="meeting-content"></div>
+  <div class="dialog-actions"><button id="meeting-print" type="button" class="button primary">Print / save PDF</button></div>
+</dialog>
 <noscript><p class="warning">JavaScript is needed to render the daily records. You can <a href="data/latest.json">read the latest raw data snapshot</a>, if available.</p></noscript>
 </body>
 </html>
