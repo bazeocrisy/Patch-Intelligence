@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Daily Microsoft release and servicing intelligence based on public Microsoft documentation.">
+<title>Patch Intelligence — Daily Microsoft update briefing</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="shell">
+<aside class="sidebar">
+  <a class="brand" href="#briefing" aria-label="Patch Intelligence home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Patch<span class="brand-accent">Intelligence</span><small>MICROSOFT SERVICING WATCH</small></span></a>
+  <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-group">Menu <span aria-hidden="true">☰</span></button>
+  <div id="nav-group" class="nav-group">
+  <p class="nav-caption">WORKSPACE</p>
+  <nav aria-label="Main navigation">
+    <a href="#briefing" class="nav-link" data-view="briefing"><span aria-hidden="true">◈</span> Daily briefing</a>
+    <a href="#updates" class="nav-link" data-view="updates"><span aria-hidden="true">↗</span> Update tracker</a>
+    <a href="#issues" class="nav-link" data-view="issues"><span aria-hidden="true">◎</span> Known issues</a>
+    <a href="#archive" class="nav-link" data-view="archive"><span aria-hidden="true">▤</span> Monthly archive</a>
+    <a href="#sources" class="nav-link" data-view="sources"><span aria-hidden="true">≡</span> Source health</a>
+  </nav>
+  <p class="nav-caption">LEARNING</p>
+  <a class="nav-link external" href="https://bazeocrisy.github.io/Microsoft-Update-Academy/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">↗</span> Update Academy <span class="external-arrow" aria-hidden="true">↗</span></a>
+  </div>
+  <div class="sidebar-foot"><div class="schedule"><span class="schedule-icon" aria-hidden="true">◷</span><div><strong>7:00 AM ET</strong><small>Target daily briefing</small></div></div><p>Independent training and intelligence. Not affiliated with Microsoft.</p></div>
+</aside>
+<div class="workspace">
+<header class="topbar">
+ <div class="crumb"><span>Workspace</span><span aria-hidden="true">/</span><strong id="breadcrumb">Daily briefing</strong></div>
+ <div class="top-tools"><span id="connection" class="pill neutral" aria-live="polite"><i></i> Loading coverage</span><button id="refresh" class="button small" type="button"><span aria-hidden="true">↻</span> Refresh</button></div>
+</header>
+<main id="content" tabindex="-1">
+<div id="announcement" role="status" aria-live="polite" class="sr-only"></div>
+<div id="error-bar" class="warning hidden" role="status"></div>
+<section id="view-briefing" aria-labelledby="briefing-title">
+  <div class="intro">
+    <div class="intro-copy"><p class="eyebrow">DAILY ENTERPRISE BRIEFING</p><h1 id="briefing-title">Your morning patch review.</h1><p id="briefing-subtitle">Public-source release changes, servicing risks and Microsoft documentation.</p></div>
+    <div class="date-box"><span>Briefing date</span><strong id="brief-date">Loading…</strong><small id="as-of">Waiting for source data</small></div>
+  </div>
+  <div id="baseline" class="notice hidden"></div>
+  <div class="stats-grid" aria-label="Snapshot statistics">
+    <article class="stat"><p><span class="metric-icon blue" aria-hidden="true">↗</span> New records</p><strong id="count-new">—</strong><small id="count-new-note">Since previous successful observation</small></article>
+    <article class="stat"><p><span class="metric-icon violet" aria-hidden="true">↻</span> Revised records</p><strong id="count-revised">—</strong><small id="count-revised-note">Changed source evidence</small></article>
+    <article class="stat"><p><span class="metric-icon amber" aria-hidden="true">!</span> Known issue records</p><strong id="count-issues">—</strong><small>Collected, not necessarily still open</small></article>
+    <article class="stat"><p><span class="metric-icon green" aria-hidden="true">◎</span> Source checks</p><strong id="count-sources">—</strong><small id="count-sources-note">Successful checks this run</small></article>
+  </div>
+  <div class="brief-grid">
+    <article class="panel analysis-panel">
+      <div class="panel-title"><div><p class="eyebrow">BRIEFING</p><h2>What matters today</h2></div><span id="ai-status" class="pill neutral"><i></i> Awaiting data</span></div>
+      <div id="analysis-content" class="analysis-content"><p class="muted">The briefing will appear once the first snapshot is collected.</p></div>
+      <div class="panel-footer">Evidence-backed interpretation, not deployment authorization.</div>
+    </article>
+    <article class="panel">
+      <div class="panel-title"><div><p class="eyebrow">MONITORING SCOPE</p><h2>Product coverage</h2></div></div>
+      <div id="product-summary" class="product-summary"></div>
+    </article>
+  </div>
+  <div class="section-head"><div><h2 id="daily-title">Latest changes</h2><p id="daily-subtitle">Changes are based on compared Microsoft source records.</p></div><a class="button" href="#updates">Explore all records <span aria-hidden="true">↗</span></a></div>
+  <div id="daily-list" class="card-list"></div>
+</section>
+<section id="view-updates" class="hidden" aria-labelledby="updates-title">
+  <div class="section-head intro-simple"><div><p class="eyebrow">RELEASE INTELLIGENCE</p><h1 id="updates-title">Update tracker</h1><p>Search the collected Microsoft evidence by KB, CVE, build, release or product.</p></div><button class="button" type="button" id="download-records">Export JSON</button></div>
+  <div id="updates-filter"></div><div id="updates-list" class="card-list"></div>
+</section>
+<section id="view-issues" class="hidden" aria-labelledby="issues-title">
+  <div class="section-head intro-simple"><div><p class="eyebrow">RELEASE HEALTH</p><h1 id="issues-title">Known issues</h1><p>Source-reported problems, mitigations and resolutions. A missing issue is not proof of resolution.</p></div></div>
+  <div id="issues-filter"></div><div id="issues-list" class="card-list"></div>
+</section>
+<section id="view-archive" class="hidden" aria-labelledby="archive-title">
+  <div class="section-head intro-simple"><div><p class="eyebrow">SERVICING HISTORY</p><h1 id="archive-title">Monthly archive</h1><p>Review a dated snapshot and return to the evidence as it appeared when collected.</p></div></div>
+  <div class="panel"><div class="panel-title"><h2>Daily briefing history</h2><label class="filter-label" for="month">Month <select id="month"></select></label></div><div id="archive-list" class="archive-list"></div></div>
+  <div class="panel monthly-matrix"><div class="panel-title"><div><h2>Windows servicing matrix</h2><p class="muted matrix-explainer">Release dates in the selected month from the latest retained Microsoft records. Missing fields remain unknown.</p></div></div><div id="matrix-list"></div></div>
+  <div class="panel monthly-advice"><h2>Monthly servicing checklist</h2><ol><li>Review applicable branch, product edition and servicing channel.</li><li>Match standard, baseline, hotpatch and out-of-band packages to Microsoft release history.</li><li>Track KBs, CVEs, known issues, restart state and verified builds.</li><li>Keep the original target population and investigate unresolved evidence.</li></ol><a href="https://learn.microsoft.com/en-us/windows/deployment/update/release-cycle" target="_blank" rel="noopener noreferrer">Microsoft release cycle ↗</a></div>
+</section>
+<section id="view-sources" class="hidden" aria-labelledby="sources-title">
+  <div class="section-head intro-simple"><div><p class="eyebrow">PROVENANCE & RELIABILITY</p><h1 id="sources-title">Source health</h1><p>Collection status, timestamps and official URLs. Retained records may be older than this briefing.</p></div></div>
+  <div id="source-list" class="source-list"></div>
+</section>
+<footer><span>Patch Intelligence · Public Microsoft sources only</span><span>No tenant or endpoint access · <a href="#sources">Source health</a> · <a href="https://bazeocrisy.github.io/Microsoft-Update-Academy/" target="_blank" rel="noopener noreferrer">Academy ↗</a></span></footer>
+</main>
+</div>
+</div>
+<noscript><p class="warning">JavaScript is needed to render the daily records. You can <a href="data/latest.json">read the latest raw data snapshot</a>, if available.</p></noscript>
+</body>
+</html>

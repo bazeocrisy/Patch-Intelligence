@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-19T21:21:06Z",
+  "snapshot_generated_at": "2026-12-19T21:19:50Z",
+  "status": "ok",
+  "summary": "Initial verified-source baseline: 16 of 16 source checks succeeded, with 296 retained records. This is not a report of overnight releases. December's different standard and hotpatch update paths are especially important to compare; the official release date and actual endpoint observations establish applicability and deployment success.",
+  "bullets": [
+    {
+      "text": "December standard servicing: each of 24H2, 25H2 and 26H2 has KB5135566 dated Dec 8, followed by separate standard OOB records KB5143579 (Dec 10) and KB5143899 (Dec 11). Check the KB and installed build against the correct feature version rather than a single fleet-wide number.",
+      "record_ids": [
+        "win-release:245208d3559794536b2e53c3",
+        "win-release:0ec81a9c6b0ae08492d30de1",
+        "win-release:bd8a1760ff3825b42c5cddd7",
+        "win-release:a97e3ec18666e0769b0061ec",
+        "win-release:378d9e71ec7ea7b3a20ba025",
+        "win-release:96d618d174b4e9c5c5fcc05c",
+        "win-release:34379862037aae95a01255ca",
+        "win-release:88606f4bf35c24350b11db1d",
+        "win-release:b40bbdef64048cd3bc7aeece"
+      ]
+    },
+    {
+      "text": "Hotpatch is a separate servicing path: December KB5135659 has build revision .10185 for each monitored version; the dedicated support history also lists standalone KB5141820 and Dec 14 hotpatch OOB KB5144098 (.10191). Do not conflate these with standard .102xx builds or assume one KB proves all components have been serviced. Read individual KB prerequisites and restart guidance.",
+      "record_ids": [
+        "win-release:905e2eae318dc9a6e86d3ce2",
+        "win-release:7e5a5830976feb824b3ab5a1",
+        "win-release:f9f58d11e39d6c6cc3c15591",
+        "win-hotpatch-support:1abe4416004427cb7a38fa19",
+        "win-hotpatch-support:cf39a2a49ddf09226f6f44ce",
+        "win-hotpatch-support:aa842cc0c5cca329e57f8c76",
+        "win-hotpatch-support:70f4575e134fcfd75641307d",
+        "win-hotpatch-support:794f75daf300c13e39d7ce01",
+        "win-hotpatch-support:98c335d41639eddff5702aaf"
+      ]
+    },
+    {
+      "text": "Known issue watch: Microsoft's release health index marks the December security update 0x800f081f failure as Mitigated for the three monitored Windows versions. Mitigated is not proof every endpoint recovered; check actual servicing evidence before closing an incident.",
+      "record_ids": [
+        "win-24h2:d133f16011353e92c2e6c43f",
+        "win-25h2:d133f16011353e92c2e6c43f",
+        "win-26h2:d133f16011353e92c2e6c43f"
+      ]
+    },
+    {
+      "text": "Office: Dec 15 update history lists Current Channel and Monthly Enterprise Channel version 2611 build 20625.20232. Verify exact Office channel and version before declaring compliance; older supported channels have different build targets.",
+      "record_ids": [
+        "office-history:7cd82e5b2327632db1540398",
+        "office-history:362de7585b079b22b481d88f",
+        "office-history:40cc1c8779e9846578f8913d"
+      ]
+    },
+    {
+      "text": ".NET: public release metadata lists runtime 10.0.16 and 11.0.1 dated Dec 8. Runtime servicing is independent of Windows OS build and .NET Framework servicing. Check the app's runtime architecture and version.",
+      "record_ids": [
+        "dotnet:35cc0ae00c02e612d2a4f910",
+        "dotnet:329ee4432569f7aefc009353"
+      ]
+    },
+    {
+      "text": "Defender: the captured public security-intelligence record reports version 1.467.78.0 dated Dec 19. This is a source observation, not a measurement of installed definitions or protection health on any device.",
+      "record_ids": [
+        "defender:13ec3baddb3c0368b53865c0"
+      ]
+    }
+  ],
+  "caveats": [
+    "Initial collection, not a day-over-day comparison.",
+    "Public evidence only; no tenant-specific service health, device telemetry, deployment approvals or installation compliance.",
+    "MSRC indexes group CVEs by product and severity; consult individual CVE records for applicable remediations."
+  ]
+}
