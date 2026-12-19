@@ -71,29 +71,38 @@ function dashboardBuildCell(parent,rs){
  rs.forEach(r=>{
   const cell=add(parent,"div","matrix-build");
   add(cell,"strong","",""+(txt(r.build)||"Build not reported"));
-  add(cell,"small","",dashboardType(r)+" · "+dateOnly(dashboardDate(r)));
+  add(cell,"small","",dashboardType(r));
   link(cell,txt(r.kb)||"Microsoft source",r.url);
   add(cell,"small","","Restart: "+(txt(r.restart)||"Not reported"));
   const warning=dashboardSourceWarning(r);if(warning)pill(cell,warning,"caution");
-  dashboardRecordDetails(cell,r);
+  dashboardRecordDetails(cell,r,"Details & source");
  });
 }
 function renderOverviewMatrix(parent){
  clear(parent);
  if(!state.snapshot){empty(parent,"No comparison published","Waiting for a collected Microsoft snapshot.");return;}
- const rs=dashboardWindowsReleases();
- add(parent,"p","dashboard-note",monthName(dashboardMonth())+" · Most recent dated records in each servicing path; ties are shown. This is not a recommendation to install or a determination of supersedence.");
+ const rs=dashboardWindowsReleases(),days=[...new Set(rs.map(r=>dashboardDate(r)).filter(Boolean))].sort();
+ add(parent,"p","dashboard-note",monthName(dashboardMonth())+" · Release dates run from earliest to latest, left to right. Each Windows version has separate servicing-path rows; all captured releases are shown.");
  dashboardCoverage(parent);
- const body=dashboardTable(parent,"Windows servicing build comparison for "+monthName(dashboardMonth()),["Windows version","Standard path","Hotpatch path","Standalone / companion"]);
+ if(!days.length){empty(parent,"No dated releases captured","A missing record does not prove a release was absent.");return;}
+ const labels=days.map(day=>new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",timeZone:"UTC"}).format(new Date(day+"T12:00:00Z")));
+ const body=dashboardTable(parent,"Chronological Windows servicing build comparison for "+monthName(dashboardMonth()),["Windows version / path",...labels]);
+ const table=body.closest("table");table.classList.add("chronological-matrix");
+ table.style.minWidth=(170+days.length*205)+"px";
+ const lanes=[["Standard path","standard",r=>dashboardLane(r)==="standard"&&!dashboardStandalone(r)],["Hotpatch path","hotpatch",r=>dashboardLane(r)==="hotpatch"&&!dashboardStandalone(r)],["Standalone / companion","companion",dashboardStandalone]];
+ if(rs.some(r=>dashboardLane(r)==="unknown"&&!dashboardStandalone(r)))lanes.push(["Path not reported","unknown",r=>dashboardLane(r)==="unknown"&&!dashboardStandalone(r)]);
  for(const version of dashboardVersions){
-  const row=add(body,"tr");dashboardRowHeader(row,version);
   const scoped=rs.filter(r=>r.version===version);
-  dashboardBuildCell(add(row,"td"),dashboardLatest(scoped.filter(r=>dashboardLane(r)==="standard"&&!dashboardStandalone(r))));
-  dashboardBuildCell(add(row,"td"),dashboardLatest(scoped.filter(r=>dashboardLane(r)==="hotpatch"&&!dashboardStandalone(r))));
-  dashboardBuildCell(add(row,"td"),dashboardLatest(scoped.filter(dashboardStandalone)));
+  lanes.forEach(([label,lane,matches],i)=>{
+   const row=add(body,"tr","chrono-row chrono-"+lane+(i===0?" chrono-group-start":""));
+   const heading=dashboardRowHeader(row,version);add(heading,"small","chrono-path",label);
+   for(const day of days){
+    const cell=add(row,"td"),updates=scoped.filter(r=>dashboardDate(r)===day&&matches(r)).sort((a,b)=>txt(a.kb).localeCompare(txt(b.kb))||txt(a.build).localeCompare(txt(b.build)));
+    dashboardBuildCell(cell,updates);
+   }
+  });
  }
- if(rs.some(r=>dashboardLane(r)==="unknown"))add(parent,"p","dashboard-note","Some Windows releases have an unspecified servicing path. See the full release timeline.");
- add(parent,"p","dashboard-note","Blank or missing records are not proof no release exists. Restart information reflects captured source guidance; consult the KB for actual applicability.");
+ add(parent,"p","dashboard-note","Scroll horizontally when needed. A missing entry means no release was captured for that date and path, not proof a release was absent. The sequence is not an installation or supersedence recommendation. Confirm restart requirements in the KB.");
 }
 function dashboardGroups(rs){
  const groups=new Map();
@@ -246,7 +255,7 @@ function renderProductDashboard(){
  if(!rs.length){empty(parent,"No captured product records","Review source health; this is not an all-clear.");return;}
  add(heading,"small","",rs.length+" retained records · Snapshot "+dateOnly(state.snapshot.date));
  if(p.id==="windows"){
-  const matrix=dashboardSection(parent,"Windows build comparison","Compare dated records within separate servicing paths.");renderOverviewMatrix(add(matrix,"div"));
+  const matrix=dashboardSection(parent,"Windows build comparison","Follow each Windows version and servicing path from the first release of the month to the latest.");renderOverviewMatrix(add(matrix,"div"));
   const timeline=dashboardSection(parent,"Monthly release timeline");renderOverviewTimeline(add(timeline,"div"));
   const issues=dashboardSection(parent,"Windows release health");renderOverviewIssues(add(issues,"div"),rs,12,false);
   dashboardAdvisories(parent,rs);

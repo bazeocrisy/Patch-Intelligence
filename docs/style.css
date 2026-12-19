@@ -333,3 +333,22 @@ main{padding:28px 32px 0;max-width:1600px}
 }
 @media print{.briefing-jump{display:none!important}}
 .academy-lesson-links{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0;font-size:12px}.academy-lesson-links a{font-weight:650;text-decoration:underline}
+/* Chronological build matrix: fixed row identity, left-to-right release days. */
+.chronological-matrix{table-layout:fixed;border-collapse:separate;border-spacing:0}
+.chronological-matrix thead th:first-child,.chronological-matrix tbody th{width:170px;position:sticky;left:0;z-index:1;box-shadow:1px 0 0 var(--line)}
+.chronological-matrix thead th{font-size:13px;white-space:nowrap;text-transform:none;color:var(--ink)}
+.chronological-matrix thead th:first-child{z-index:2;font-size:11px;white-space:normal}
+.chronological-matrix tbody th{background:var(--paper);vertical-align:top;border-top:1px solid var(--line);font-size:15px}
+.chronological-matrix .chrono-path{display:block;font-size:11px;font-weight:650;color:var(--muted);margin-top:6px;line-height:1.35}
+.chronological-matrix .chrono-standard th .chrono-path{color:var(--blue)}
+.chronological-matrix .chrono-hotpatch th .chrono-path{color:var(--good-ink)}
+.chronological-matrix .chrono-companion th .chrono-path{color:var(--violet-ink)}
+.chronological-matrix tbody tr.chrono-group-start>*{border-top:2px solid var(--control-border)}
+.chronological-matrix tbody tr:first-child>*{border-top:1px solid var(--line)}
+.chronological-matrix td{padding:10px 12px;vertical-align:top}
+.chronological-matrix td>.muted{font-size:11px}
+.chronological-matrix .matrix-build+.matrix-build{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.chronological-matrix .matrix-build .dashboard-issue-details{padding:5px 8px;margin-top:6px}
+.chronological-matrix .matrix-build .dashboard-issue-details summary{font-size:11px;line-height:1.35;min-height:26px}
+@media(max-width:700px){.chronological-matrix thead th:first-child,.chronological-matrix tbody th{width:125px;padding-inline:9px}.chronological-matrix tbody th{font-size:13px}}
+@media print{.chronological-matrix{min-width:0!important;table-layout:auto}.chronological-matrix thead th:first-child,.chronological-matrix tbody th{position:static;width:auto}.chronological-matrix td{padding:4px}}
