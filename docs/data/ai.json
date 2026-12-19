@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-19T21:21:06Z",
-  "snapshot_generated_at": "2026-12-19T21:19:50Z",
+  "generated_at": "2026-12-19T21:25:18.877Z",
+  "snapshot_generated_at": "2026-12-19T21:24:15Z",
   "status": "ok",
-  "summary": "Initial verified-source baseline: 16 of 16 source checks succeeded, with 296 retained records. This is not a report of overnight releases. December's different standard and hotpatch update paths are especially important to compare; the official release date and actual endpoint observations establish applicability and deployment success.",
+  "summary": "Initial verified-source baseline: 16 of 16 source checks succeeded, with 296 retained records. This is not a report of overnight releases. December's different standard and hotpatch update paths are especially important to compare; use official release dates and actual endpoint observations to evaluate applicability and deployment success.",
   "bullets": [
     {
       "text": "December standard servicing: each of 24H2, 25H2 and 26H2 has KB5135566 dated Dec 8, followed by separate standard OOB records KB5143579 (Dec 10) and KB5143899 (Dec 11). Check the KB and installed build against the correct feature version rather than a single fleet-wide number.",
