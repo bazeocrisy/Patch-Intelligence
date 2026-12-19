@@ -79,6 +79,22 @@ def validate_snapshot(data):
         require(record.get("source_id") in ids, f"{record_id}: missing source association")
         require(official_url(record.get("url")), f"{record_id}: record is not official HTTPS")
         require(isinstance(record.get("title"), str) and bool(record["title"].strip()), f"{record_id}: missing title")
+        # Expanded feed evidence stays structurally scoped and uses official links.
+        for field in ('catalog_packages', 'msrc_remediations', 'exploitation', 'cvss_scores', 'revision_history', 'affected_products'):
+            if field in record:
+                require(isinstance(record[field], list) and all(isinstance(x, dict) for x in record[field]), f'{record_id}: invalid {field}')
+        for item in record.get('catalog_packages', []) + record.get('msrc_remediations', []):
+            for field in ('url','build_reference'):
+                if item.get(field):
+                    require(official_url(item[field]), f'{record_id}: unsafe nested {field}')
+        for field in ('support_url','release_note_url','release_notes_index'):
+            if record.get(field):
+                require(official_url(record[field]), f'{record_id}: unsafe {field}')
+        if 'prior_verified_detail' in record:
+            old=record['prior_verified_detail']
+            require(isinstance(old,dict),f'{record_id}: invalid retained detail')
+            for field in ('support_url','release_note_url'):
+                if old.get(field):require(official_url(old[field]),f'{record_id}: unsafe retained {field}')
         require(record.get("change") in ("new", "revised", "unchanged"), f"{record_id}: unknown change label")
         if record["change"] != "unchanged":
             changed_ids.add(record_id)

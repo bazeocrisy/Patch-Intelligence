@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Daily Microsoft release and servicing intelligence based on public Microsoft documentation.">
 <title>Patch Intelligence — Daily Microsoft update briefing</title>
-<link rel="stylesheet" href="style.css?v=learn-20261219">
-<link rel="stylesheet" href="learning.css?v=learn-20261219">
-<script src="app.js?v=learn-20261219" defer></script>
-<script src="dashboard.js?v=learn-20261219" defer></script>
-<script src="learning-content.js?v=learn-20261219" defer></script>
-<script src="learning-assess.js?v=learn-20261219" defer></script>
-<script src="product-insights.js?v=learn-20261219" defer></script>
-<script src="learning.js?v=learn-20261219" defer></script>
+<link rel="stylesheet" href="style.css?v=research-20261219">
+<link rel="stylesheet" href="learning.css?v=research-20261219">
+<link rel="stylesheet" href="advanced-research.css?v=research-20261219">
+<script src="app.js?v=research-20261219" defer></script>
+<script src="dashboard.js?v=research-20261219" defer></script>
+<script src="learning-content.js?v=research-20261219" defer></script>
+<script src="learning-assess.js?v=research-20261219" defer></script>
+<script src="product-insights.js?v=research-20261219" defer></script>
+<script src="learning.js?v=research-20261219" defer></script>
+<script src="advanced-research.js?v=research-20261219" defer></script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
@@ -27,6 +29,7 @@
     <a href="#products" class="nav-link" data-view="products"><span aria-hidden="true">▦</span> Product dashboards</a>
     <a href="#updates" class="nav-link" data-view="updates"><span aria-hidden="true">↗</span> Update tracker</a>
     <a href="#issues" class="nav-link" data-view="issues"><span aria-hidden="true">◎</span> Known issues</a>
+    <a href="#advanced" class="nav-link" data-view="advanced"><span aria-hidden="true">▥</span> Advanced research</a>
     <a href="#archive" class="nav-link" data-view="archive"><span aria-hidden="true">▤</span> Monthly archive</a>
     <a href="#sources" class="nav-link" data-view="sources"><span aria-hidden="true">≡</span> Source health</a>
   </nav>
@@ -58,6 +61,7 @@
   </nav>
   <section class="panel study-bridge" aria-label="Daily learning"><div><h2>Study the briefing</h2><p>Understand today’s source evidence, compare servicing paths, and test your knowledge.</p></div><a class="button primary" href="#learning">Open Learning center ↗</a></section>
   <div id="baseline" class="notice hidden"></div>
+  <div id="source-baseline" class="notice hidden"></div>
   <div class="stats-grid" aria-label="Snapshot statistics">
     <article class="stat"><p><span class="metric-icon blue" aria-hidden="true">↗</span> New records</p><strong id="count-new">—</strong><small id="count-new-note">Since previous successful observation</small></article>
     <article class="stat"><p><span class="metric-icon violet" aria-hidden="true">↻</span> Revised records</p><strong id="count-revised">—</strong><small id="count-revised-note">Changed source evidence</small></article>
@@ -118,6 +122,10 @@
 <section id="view-learning" class="hidden" aria-labelledby="learning-title">
   <div class="section-head intro-simple"><div><h1 id="learning-title">Learning center</h1><p>Turn real Microsoft servicing information into personal technical knowledge.</p></div><a href="https://bazeocrisy.github.io/Microsoft-Update-Academy/" class="button" target="_blank" rel="noopener noreferrer">Open Update Academy ↗</a></div>
   <div id="learning-root"></div>
+</section>
+<section id="view-advanced" class="hidden" aria-labelledby="advanced-title">
+  <div class="section-head intro-simple"><div><h1 id="advanced-title">Advanced research</h1><p>Compare release history, plan your study calendar, and practice communicating update intelligence.</p></div></div>
+  <div id="advanced-root"></div>
 </section>
 <section id="view-sources" class="hidden" aria-labelledby="sources-title">
   <div class="section-head intro-simple"><div><p class="eyebrow">PROVENANCE & RELIABILITY</p><h1 id="sources-title">Source health</h1><p>Collection status, timestamps and official URLs. Retained records may be older than this briefing.</p></div></div>

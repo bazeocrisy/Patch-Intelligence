@@ -8,6 +8,8 @@ This is a separate project from [Microsoft Update Academy](https://bazeocrisy.gi
 - **Daily briefing**: review captured source changes and coverage. The first successful snapshot is a baseline, not an overnight change report.
 - **Update tracker / known issues**: filter by product, category, build, KB or search phrase; consult the linked Microsoft evidence before deployment decisions.
 - **Monthly archive**: revisit dated snapshots; historical retention begins at initial collection.
+- **Learning center / Advanced research**: compare captured release identities month-to-month and year-to-year, study the projected Patch Tuesday calendar and lifecycle milestones, and practice a technical briefing.
+- **Product research**: Office retail/LTSC release tables and specific channel fixes, .NET Framework cumulative packages, and selected detailed MSRC advisories. History is limited to published/captured records; missing evidence is not zero releases.
 - **Source health**: identify failures and prior successful observations. A missing or stale row is not evidence of no update.
 - **AI interpretation**: optional, snapshot-specific commentary referencing existing records. It is not authoritative, and it cannot alter collected facts.
 

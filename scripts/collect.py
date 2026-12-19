@@ -329,21 +329,27 @@ def collect_msrc(s,base,now):
     # Current month's document might not exist before Patch Tuesday. The index is authoritative.
     selected=[x for x in updates['value'] if x.get('ID') in ids]
     require(selected,'MSRC current/prior month documents')
-    out={}
+    try:
+        from .cve_details import enrich_msrc_records, select_msrc_details
+    except ImportError:
+        from cve_details import enrich_msrc_records, select_msrc_details
+    out={}; detail_by_id={}
     for x in selected:
         p=fetch(safe_url(x['CvrfUrl']),True)
-        for r in parse_cvrf(s,base,p,iso_date(x.get('InitialReleaseDate',''))):
+        rows=parse_cvrf(s,base,p,iso_date(x.get('InitialReleaseDate','')))
+        for r in enrich_msrc_records(p,rows,product_group):
+            old=detail_by_id.get(r['id'])
+            if old is None or r['updated_at']>=old['updated_at']:detail_by_id[r['id']]=r
+        for r in rows:
             old=out.get(r['id'])
             if old is None or r['updated_at']>=old['updated_at']:out[r['id']]=r
     require(out,'MSRC scoped security advisories');# Keep every scoped CVE searchable but publish compact per-product/severity indexes.
-    # Publish Critical CVEs separately with distinct remediation paths. Other CVEs link to
-    # MSRC directly from the searchable ID list; no group-wide KB/build inference.
+    # Publish bounded, prioritized individual details alongside the complete scoped
+    # searchable index; never infer group-wide KB/build applicability.
     grouped={}
-    critical=[]
     for r in out.values():
         key=(r['released_at'][:7],r['product'],r['version'],r['severity'])
         grouped.setdefault(key,[]).append(r)
-        if 'critical' in r['severity'].casefold():critical.append(r)
     indexes=[]
     for (month,product,version,severity), recs in grouped.items():
         cves=sorted({c for r in recs for c in r['cves']})
@@ -361,13 +367,18 @@ def collect_msrc(s,base,now):
         indexes.append(record(s,f'{month}|{product}|{version}|{severity}|index',product,'Security advisory',f'{month} · {product} {version} · {severity or "Unspecified severity"} CVE index','https://msrc.microsoft.com/update-guide',released_at=min(r['released_at'] for r in recs),updated_at=max(r['updated_at'] for r in recs),version=version,severity=severity,status='Published',cves=cves,summary=f'{len(cves)} distinct CVE IDs listed by MSRC for this product/severity group. CVE-specific KBs and prerequisites vary; verify each advisory individually.',advisory_count=len(cves),content_fingerprint=fingerprint))
     # Individual detail is a focused supplement, not the complete critical count.
     # Critical IDs remain fully represented in grouped searchable indexes.
-    recent_critical=sorted((r for r in critical if r['updated_at'] and recent(r['updated_at'],now,7)),key=lambda r:(r['updated_at'],r['id']),reverse=True)
-    return indexes+recent_critical[:12]
+    details=select_msrc_details(list(detail_by_id.values()),limit=96)
+    require(details, "MSRC individual advisory detail product mapping")
+    return indexes+details
 
 try:
     from .hotpatch import HOTPATCH_SUPPORT_URL, parse_hotpatch_support
+    from .office_feed import OFFICE_FEEDS
+    from .framework_feed import FRAMEWORK_CATALOG_URLS, parse_framework_catalog
 except ImportError:
     from hotpatch import HOTPATCH_SUPPORT_URL, parse_hotpatch_support
+    from office_feed import OFFICE_FEEDS
+    from framework_feed import FRAMEWORK_CATALOG_URLS, parse_framework_catalog
 
 @dataclass(frozen=True)
 class Source:
@@ -377,10 +388,12 @@ SOURCES=[
  Source('win-hotpatch-support','Microsoft Support hotpatch OOB and standalone history',HOTPATCH_SUPPORT_URL,parse_hotpatch_support),
  *[Source('win-'+v.lower(),f'Windows 11 {v} release health',f'https://learn.microsoft.com/en-us/windows/release-health/status-windows-11-{v.lower()}',parse_health) for v in VERSIONS.values()],
  Source('office-history','Microsoft 365 Apps update history','https://learn.microsoft.com/en-us/officeupdates/update-history-microsoft365-apps-by-date',parse_office_history),
+ *[Source(*entry) for entry in OFFICE_FEEDS],
  Source('office-security','Microsoft Office security releases','https://learn.microsoft.com/en-us/officeupdates/microsoft365-apps-security-updates',parse_office_security),
  *[Source('office-'+app,f'Office known issues · {app.title()}',f'https://support.microsoft.com/en-us/support/known-issues/fixes-or-workarounds-for-recent-issues-in-{slug}-for-windows',parse_office_issues) for app,slug in [('outlook','classic-outlook'),('word','word'),('excel','excel'),('powerpoint','powerpoint')]],
  Source('office-activation','Office installation and activation issues','https://support.microsoft.com/en-us/microsoft-365-activation-licensing/fixes-or-workarounds-for-recent-office-installation-or-activation-issues',parse_office_issues),
  Source('msrc','MSRC security CVRF · current and prior month','https://api.msrc.microsoft.com/cvrf/v3.0/updates',None,True),
+ *[Source('framework-'+v.lower(),f'.NET Framework cumulative packages · Windows 11 {v}',url,parse_framework_catalog) for v,url in FRAMEWORK_CATALOG_URLS.items()],
  Source('dotnet','.NET supported release metadata','https://builds.dotnet.microsoft.com/dotnet/release-metadata/releases-index.json',parse_dotnet,True),
  Source('defender','Microsoft Defender security intelligence','https://www.microsoft.com/en-us/wdsi/defenderupdates',parse_defender),
  Source('intune','Microsoft Intune public service release notes','https://learn.microsoft.com/en-us/intune/whats-new/',parse_intune)
@@ -396,8 +409,25 @@ def run_source(src,now):
     except Exception as e:
         return src,[],f'{type(e).__name__}: {str(e)[:200]}'
 def timestamp(now):return now.astimezone(dt.timezone.utc).isoformat(timespec='seconds').replace('+00:00','Z')
-EPHEMERAL={'first_seen','last_seen','change','last_changed_at','observed_in_latest','source_status'}
+MSRC_DETAIL_FIELDS={'affected_products','exploitation','cvss_scores','revision_history','revision_count','msrc_remediations','detail_document','detail_selection'}
+EPHEMERAL={'first_seen','last_seen','change','last_changed_at','observed_in_latest','source_status','detail_selection'}
 def content(r):return {k:v for k,v in r.items() if k not in EPHEMERAL}
+def retain_framework_detail(current, before):
+    # Catalog source may succeed while optional Support/Learn enrichment fails.
+    # Preserve last independently verified evidence as explicitly historical, never
+    # as fresh current detail or current applicability/restart guidance.
+    if not before or current.get('category')!='Framework cumulative update' or current.get('kb')!=before.get('kb') or current.get('version')!=before.get('version'):
+        return current
+    if current.get('support_url') and current.get('released_at'):
+        return current
+    prior=before.get('prior_verified_detail')
+    if before.get('support_url') or (not prior and before.get('release_note_url')):
+        prior={k:before.get(k) for k in ('released_at','support_url','release_note_url','restart','cves','detail_status') if before.get(k)}
+        prior['observed_at']=before.get('last_seen','')
+    if prior:
+        return dict(current,prior_verified_detail=prior)
+    return current
+
 def merge(previous,results,now):
     stamp=timestamp(now);day=now.astimezone(ET).date().isoformat();old_day=previous.get('date');baseline=not previous or bool(old_day==day and previous.get('baseline'))
     old={r['id']:r for r in previous.get('records',[])}
@@ -406,14 +436,26 @@ def merge(previous,results,now):
     sources=[]
     for src,out,error in results:
         prior=prior_sources.get(src.id,{})
+        initial_date=prior.get('initial_collection_date','')
+        if not error and not prior.get('last_success_at') and not initial_date:
+            initial_date=day
+        source_meta={'initial_collection_date':initial_date} if initial_date else {}
+        detail_initial=prior.get('detail_initial_collection_date','')
+        if not error and not detail_initial and src.id=='msrc' and any(r.get('detail_selection') for r in out):
+            detail_initial=day
+        if detail_initial:source_meta['detail_initial_collection_date']=detail_initial
         if error:
-            sources.append({'id':src.id,'name':src.name,'url':src.url,'status':'error','checked_at':stamp,'last_success_at':prior.get('last_success_at',''),'error':error,'record_count':sum(r['source_id']==src.id for r in records.values())})
+            sources.append({'id':src.id,'name':src.name,'url':src.url,'status':'error','checked_at':stamp,'last_success_at':prior.get('last_success_at',''),'error':error,'record_count':sum(r['source_id']==src.id for r in records.values()),**source_meta})
             continue
-        sources.append({'id':src.id,'name':src.name,'url':src.url,'status':'ok','checked_at':stamp,'last_success_at':stamp,'error':'','record_count':len(out)})
+        sources.append({'id':src.id,'name':src.name,'url':src.url,'status':'ok','checked_at':stamp,'last_success_at':stamp,'error':'','record_count':len(out),**source_meta})
         for r in out:
             before=old.get(r['id'])
+            r=retain_framework_detail(r,before)
             change='new' if before is None else 'revised' if content(before)!=content(r) else 'unchanged'
-            if baseline:change='unchanged'
+            if baseline or (initial_date==day and before is None):change='unchanged'
+            # The first expansion of an already collected advisory index is a coverage baseline, not a newly issued CVE.
+            if detail_initial==day and r.get('detail_selection') and (before is None or (not before.get('detail_selection') and {k:v for k,v in content(before).items() if k not in MSRC_DETAIL_FIELDS}=={k:v for k,v in content(r).items() if k not in MSRC_DETAIL_FIELDS})):
+                change='unchanged'
             if old_day==day and before and not baseline:
                 if before.get('change')=='new':change='new'
                 elif before.get('change')=='revised' and change=='unchanged':change='revised'

@@ -89,6 +89,14 @@ class FactualValidationTests(unittest.TestCase):
         result = self.run_archive_case(lambda index, _: index["dates"].clear())
         self.assertNotEqual(result.returncode, 0)
 
+    def test_expanded_evidence_urls_are_validated(self):
+        for key,value in [('release_note_url','https://evil.example/'),('support_url','https://evil.example/'),('catalog_packages',[{'url':'https://evil.example/'}]),('msrc_remediations',[{'build_reference':'javascript:alert(1)'}]),('prior_verified_detail',{'support_url':'https://evil.example/'}),('exploitation','fake')]:
+            with self.subTest(key=key):
+                snap=copy.deepcopy(self.sample);snap['records'][0][key]=value
+                with self.assertRaises(ValueError):validate_snapshot(snap)
+        self.sample['records'][0]['release_note_url']='https://learn.microsoft.com/en-us/dotnet/framework/release-notes/'
+        self.assertEqual(validate_snapshot(self.sample),(1,1,1))
+
     def test_non_microsoft_urls_rejected(self):
         for url in ["http://learn.microsoft.com/x", "https://microsoft.com.evil.org", "https://microsoft.com@evil.org/",
                     "https://github.com/unknown-owner/repo", "https://learn.microsoft.com:8080/x", "https://[broken", "javascript:alert(1)"]:

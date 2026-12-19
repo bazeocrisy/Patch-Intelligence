@@ -132,7 +132,8 @@ function piInsightOffice(parent,records,snapshot){
   ["Office app known issues","Symptoms, status, workaround or fix; confirm actual affected/fixed build",["Check release notes",piRefs.officeHistory]],
   ["Office LTSC and retail","Different servicing and build history; follow exact edition",["Office 2024 history",piRefs.office2024]]
  ]);
- piInsightNote(evidence,"Coverage gap: current collection includes Microsoft 365 Apps channel history, selected Office/LTSC security releases and application issue pages. It does not capture the complete LTSC/retail build and fixed-issue histories.");
+ piInsightNote(evidence,"Daily source checks include Office 2024 and 2021 retail/LTSC build histories and Microsoft 365 Apps channel-specific fixed issue notes. A matching build does not prove a fix applies to a different edition. Complete historical fix coverage is not guaranteed; consult the official sources.");
+ piInsightOfficeHistories(parent,records,snapshot);
  piInsightRefs(evidence,[["Office LTSC 2024 servicing",piRefs.officeLtsc],["Office 2024 update history",piRefs.office2024],["Office 2021 update history",piRefs.office2021]]);
  piInsightChecklist(evidence,"Study checklist: Identify an Office update correctly",[
   "In the app's Account / About information, record the edition, selected channel, version and build.",
@@ -159,7 +160,8 @@ function piInsightDotnet(parent,records,snapshot){
  }else piInsightNote(section,"No runtime records are captured in this snapshot.");
  piInsightNote(section,"The displayed SDK is reported by release metadata, not proof of the SDK installed or required by an application. Self-contained applications may bundle .NET and require an application-specific update.");
  piInsightRefs(section,[["Modern .NET support policy",piRefs.dotnetPolicy],["Detect installed SDKs and runtimes",piRefs.dotnetInstalled],[".NET Framework versions and dependencies",piRefs.frameworkVersions]]);
- const fw=dashboardSection(parent,".NET Framework cumulative KBs — manual reference","A Framework advisory lists a vulnerability; a cumulative update KB describes the actual package. Current feed captures Framework CVE groups but not the comprehensive Framework package release history.");
+ piInsightFrameworkHistory(parent,records,snapshot);
+ const fw=dashboardSection(parent,".NET Framework December KBs — study reference","A Framework advisory lists a vulnerability; a cumulative update KB describes the actual package. Compare the dated study examples with the separate automated package collection above.");
  piInsightNote(fw,"These December 8, 2026 examples were checked in Microsoft Support on "+piReferenceChecked+". They are static learning references, not daily-collected records, and may be newer than a historical snapshot.");
  piInsightRows(fw,"Framework cumulative update KB examples",["OS versions","Framework components","Microsoft package","Restart"],[
   ["Windows 11 24H2 / 25H2","3.5 and 4.8.1",["KB5137282","https://support.microsoft.com/en-us/servicing/dotnetframework/windows-11/25h2/december-8-2026-5137282"],"Required if affected files are in use"],
@@ -219,12 +221,14 @@ function piInsightCves(parent,records,snapshot){
   if(found.length)piInsightRows(hits,"CVE matching advisory groups",["Product / version","Severity","Released","Last updated"],found.map(r=>[
    [r.product,r.version].filter(Boolean).join(" "),r.severity,dateOnly(piInsightDate(r)),cell=>{add(cell,"div","",dateOnly(txt(r.updated_at).slice(0,10)));piInsightSource(cell,r,snapshot);}
   ]));else piInsightNote(hits,"Not represented in this product's captured advisories. Verify with MSRC directly.");
+  for(const r of found.filter(r=>r.detail_selection)){const d=add(hits,"details","record-details");add(d,"summary","","Individual details · "+r.product+" "+txt(r.version));piRenderCveDetail(d,r,snapshot);}
   link(hits,"Read "+q+" in Security Update Guide","https://msrc.microsoft.com/update-guide/vulnerability/"+q);
  });
+ piInsightIndividualCves(parent,advisories,snapshot);
  piInsightRefs(section,[["Microsoft Security Update Guide",piRefs.msrc],["Microsoft severity ratings",piRefs.severity],["Microsoft Exploitability Index",piRefs.exploitation]]);
  piInsightChecklist(section,"Study checklist: Prioritize a vulnerability",[
   "Confirm the affected product, version and applicable component in MSRC; record the CVE and its current revision.",
-  "Read severity, exploitation detection and exploitability separately. The index above does not collect complete exploitation detail.",
+  "Read severity, exploitation detection and exploitability separately. Selected individual details include Microsoft reported exploitation and exploitability when available; other CVEs remain searchable in the index.",
   "Find the applicable update KB or product release, mitigation, prerequisites and restart guidance. Do not infer remediation from a severity count.",
   "Only after comparing with actual inventory and installation evidence can an enterprise assess exposure or compliance."
  ]);
@@ -235,4 +239,55 @@ function piRenderProductInsights(parent,productId,records,snapshot){
  if(productId==="office")piInsightOffice(parent,rs,snapshot);
  if(productId==="dotnet")piInsightDotnet(parent,rs,snapshot);
  piInsightCves(parent,rs,snapshot);
+}
+
+// Additional source-specific product research. Empty/failed sources are never an all-clear.
+function piInsightFeedStatus(parent,snapshot,ids){
+ const map=sourceMap(snapshot),registered=ids.map(id=>map.get(id)).filter(Boolean);
+ if(!registered.length){piInsightNote(parent,"This snapshot predates the expanded source collection. Daily automation will populate the new feed after a successful source check.");return;}
+ const status=add(parent,"div","filter-form");for(const id of ids){const src=map.get(id);if(!src){pill(status,id+": not registered in this snapshot","caution");continue;}pill(status,src.name+": "+(src.status==="ok"?"checked":"check failed"),src.status==="ok"?"good":"caution");}
+ if(registered.some(s=>s.status!=="ok"))piInsightNote(parent,"Some sources failed this run. Retained history may be older; a missing entry is not evidence that a release is absent.");
+}
+function piInsightOfficeHistories(parent,rs,snapshot){
+ const section=dashboardSection(parent,"Office LTSC & retail release history","Automated edition-specific Microsoft build history. It does not imply present support, a security classification or installed state.");
+ piInsightFeedStatus(section,snapshot,["office-2024","office-2021"]);
+ const history=rs.filter(r=>["office-2024","office-2021"].includes(r.source_id)&&r.category==="Office update");
+ const f=add(section,"div","filter-form"),edition=filterControl(f,"edition","Edition",[...new Set(history.map(r=>r.channel).filter(Boolean))].sort(),"",()=>draw());edition.setAttribute("aria-label","Office edition");
+ const months=[...new Set(history.map(r=>piInsightDate(r).slice(0,7)).filter(Boolean))].sort().reverse(),month=filterControl(f,"month","Release month",months,months.includes(piInsightMonth(snapshot))?piInsightMonth(snapshot):months[0],()=>draw());month.setAttribute("aria-label","Office edition release month");
+ const results=add(section,"div");results.setAttribute("aria-live","polite");let limit=40;
+ function draw(){clear(results);const rows=history.filter(r=>(!edition.value||r.channel===edition.value)&&(!month.value||piInsightDate(r).startsWith(month.value))).sort((a,b)=>piInsightDate(a).localeCompare(piInsightDate(b))||txt(a.channel).localeCompare(txt(b.channel)));if(!rows.length){piInsightNote(results,"No matching edition releases captured. Verify the official history.");return;}piInsightRows(results,"Office perpetual edition history",["Released (oldest first)","Edition","Version","Build","Source"],rows.slice(0,limit).map(r=>[dateOnly(piInsightDate(r)),r.channel,r.version,r.build,c=>piInsightSource(c,r,snapshot)]));if(rows.length>limit){const b=add(results,"button","button","Show more edition builds ("+(rows.length-limit)+")");b.type="button";b.addEventListener("click",()=>{limit+=40;draw();});}}
+ draw();piInsightRefs(section,[["Office 2024 history",piRefs.office2024],["Office 2021 history",piRefs.office2021],["Office support lifecycle", "https://learn.microsoft.com/en-us/lifecycle/products/"]]);
+ const fix=dashboardSection(parent,"Office fixed issues in channel release notes","Specific fixes published by Microsoft for the exact channel/build. These are not open incident alerts or proof of a fix in Office LTSC or retail.");
+ piInsightFeedStatus(fix,snapshot,["office-fixes-current","office-fixes-monthly","office-fixes-semiannual"]);
+ const fixes=rs.filter(r=>r.category==="Office fixed issue"),filters=add(fix,"div","filter-form");const ch=filterControl(filters,"channel","Channel",[...new Set(fixes.map(r=>r.channel).filter(Boolean))].sort(),"",()=>drawFix());ch.setAttribute("aria-label","Fixed issue channel");const search=piInsightSearch(fix,"Search fixed issue notes","Application, build or symptom");const out=add(fix,"div");out.setAttribute("aria-live","polite");let max=25;
+ function drawFix(){clear(out);const term=search.value.trim().toLowerCase(),rows=fixes.filter(r=>(!ch.value||r.channel===ch.value)&&(!term||[r.title,r.build,r.version,r.office_app,r.channel].map(txt).join(" ").toLowerCase().includes(term))).sort((a,b)=>piInsightDate(b).localeCompare(piInsightDate(a)));if(!rows.length){piInsightNote(out,"No matching specific fixed-issue notes captured. Generic release notes and uncollected entries are not represented.");return;}piInsightRows(out,"Office fixed issue source evidence",["Date","Channel / application","Build","Reported fix","Source"],rows.slice(0,max).map(r=>[dateOnly(piInsightDate(r)),[r.channel,r.office_app].filter(Boolean).join(" · "),r.build,r.title,c=>piInsightSource(c,r,snapshot)]));if(rows.length>max){const b=add(out,"button","button","Show more fixed issues");b.type="button";b.addEventListener("click",()=>{max+=25;drawFix();});}}
+ search.addEventListener("input",drawFix);drawFix();
+}
+function piInsightFrameworkHistory(parent,rs,snapshot){
+ const section=dashboardSection(parent,"Automated .NET Framework cumulative package history","Microsoft Update Catalog package records by Windows version, with release dates verified by matching Microsoft Support KBs or Microsoft Learn release tables, and restart details where available. Catalog Last Updated is not the release date.");
+ piInsightFeedStatus(section,snapshot,["framework-24h2","framework-25h2","framework-26h2"]);
+ const rows=rs.filter(r=>r.category==="Framework cumulative update"&&r.product===".NET Framework"),f=add(section,"div","filter-form");
+ const version=filterControl(f,"version","Windows version",[...new Set(rows.map(r=>r.version).filter(Boolean))].sort(),"",()=>draw());version.setAttribute("aria-label","Framework Windows version");
+ const months=[...new Set(rows.map(r=>r.reported_month||piInsightDate(r).slice(0,7)).filter(Boolean))].sort().reverse(),month=filterControl(f,"month","Package month",months,months.includes(piInsightMonth(snapshot))?piInsightMonth(snapshot):months[0],()=>draw());month.setAttribute("aria-label","Framework package month");const result=add(section,"div");result.setAttribute("aria-live","polite");
+ function draw(){clear(result);const data=rows.filter(r=>(!version.value||r.version===version.value)&&(!month.value||(r.reported_month||piInsightDate(r).slice(0,7))===month.value)).sort((a,b)=>(a.released_at||a.updated_at||"").localeCompare(b.released_at||b.updated_at||"")||txt(a.version).localeCompare(txt(b.version)));if(!data.length){piInsightNote(result,"No matching captured Framework packages. The absence of a row does not establish that no update exists.");return;}piInsightRows(result,"Framework cumulative package history",["Windows version","KB / package type","Components / architecture","Confirmed release date","Catalog last updated","Restart / evidence"],data.map(r=>[r.version,c=>{piInsightSource(c,r,snapshot);add(c,"small","",r.update_type);},[r.framework_versions,r.architecture].filter(Boolean).join(" · "),r.released_at?dateOnly(r.released_at):"Not confirmed",dateOnly(r.catalog_last_updated||r.updated_at),c=>{add(c,"div","",r.restart||"Check KB");add(c,"small","",r.detail_status||"Details not reported");dashboardRecordDetails(c,r,"Package & evidence");}]));}
+ draw();piInsightRefs(section,[[".NET Framework official release notes", "https://learn.microsoft.com/en-us/dotnet/framework/release-notes/release-notes"],["Microsoft Update Catalog", "https://www.catalog.update.microsoft.com/"]]);
+}
+function piRenderCveDetail(parent,r,snapshot){
+ add(parent,"h4","",r.title);piInsightNote(parent,[r.detail_selection,r.detail_document?"MSRC CVRF document "+r.detail_document:"",r.observed_in_latest===false||sourceMap(snapshot).get(r.source_id)?.status!=="ok"?"Retained or unverified this run":""].filter(Boolean).join(" · "));
+ const ex=array(r.exploitation);if(ex.length)piInsightRows(parent,"Microsoft exploitation evidence",["Scope","Reported exploitation","Public disclosure","Latest release likelihood","Older release likelihood"],ex.map(x=>[[x.scope,txt(x.products)].filter(Boolean).join(" · "),x.exploited,x.publicly_disclosed,x.latest_software_release,x.older_software_release]));else piInsightNote(parent,"No exploitation status captured for this individual record; unknown is not No.");
+ piInsightNote(parent,"Reported exploitation, public disclosure and exploitability likelihood are distinct. Do not infer any one from another or from severity/CVSS.");
+ const products=array(r.affected_products);if(products.length){const d=add(parent,"details","record-details");add(d,"summary","","Microsoft listed products ("+products.length+")");piInsightRows(d,"Source product associations",["Product","Provider status codes (uninterpreted)"],products.map(x=>[x.name,txt(x.status_codes)]));}
+ const scores=array(r.cvss_scores);if(scores.length){const d=add(parent,"details","record-details");add(d,"summary","","CVSS scores and vectors");piInsightRows(d,"Source CVSS scores",["Scope / products","Base score","Temporal score","Vector"],scores.map(x=>[[x.scope,txt(x.products)].filter(Boolean).join(" · "),x.base_score,x.temporal_score,x.vector]));}
+ const rem=array(r.msrc_remediations);if(rem.length){const d=add(parent,"details","record-details");add(d,"summary","","Product-scoped remediation & references ("+rem.length+")");piInsightRows(d,"MSRC product remediation evidence",["Scope / products","Reference type","KB or description","Fixed build / provider text","Restart / type","Official link"],rem.map(x=>[[x.scope,txt(x.products)].filter(Boolean).join(" · "),x.type_code===2?"MSRC KB remediation":"MSRC reference type "+txt(x.type_code),x.kb||x.description,x.build||x.fixed_build_text|| (x.build_reference?"See linked reference":""),[x.restart,x.update_type].filter(Boolean).join(" · "),c=>{if(x.url)link(c,"MSRC reference",x.url);if(x.build_reference){add(c,"span",""," ");link(c,"Build reference",x.build_reference);}if(!x.url&&!x.build_reference)add(c,"span","","Not reported");}]));}
+ const rev=array(r.revision_history);if(rev.length){const d=add(parent,"details","record-details");add(d,"summary","","Source revision history ("+rev.length+" of "+(r.revision_count||rev.length)+")");piInsightRows(d,"MSRC revision history",["Date","Revision","Source description"],rev.map(x=>[dateOnly(x.date),x.number,x.description]));}
+ link(parent,"Read individual Microsoft advisory ↗",r.url,"button small");
+}
+function piInsightIndividualCves(parent,advisories,snapshot){
+ const section=dashboardSection(parent,"Individual CVE intelligence","The daily MSRC collector preserves the scoped advisory index and selects up to 96 product-specific advisory detail records per collection, prioritizing reported exploitation, disclosure, severity and product coverage. Older details remain searchable but may be retained.");
+ const rs=advisories.filter(r=>r.detail_selection).sort((a,b)=>Number(array(b.exploitation).some(x=>x.exploited==="Yes"))-Number(array(a.exploitation).some(x=>x.exploited==="Yes"))||txt(b.updated_at).localeCompare(txt(a.updated_at))||txt(a.title).localeCompare(txt(b.title)));
+ if(!rs.length){piInsightNote(section,"No expanded individual details have been collected in this snapshot. Use the CVE index and individual Microsoft advisory links.");return;}
+ const search=piInsightSearch(section,"Search individual advisory details","CVE, product, exploitation or KB");const label=add(section,"label","filter-label","Choose a captured detail");const select=add(label,"select");select.setAttribute("aria-label","Choose a captured CVE detail");const count=add(section,"p","dashboard-note");const result=add(section,"div");result.setAttribute("aria-live","polite");
+ function draw(){clear(result);const r=rs.find(r=>r.id===select.value);if(r)piRenderCveDetail(result,r,snapshot);}
+ function options(){const before=select.value;clear(select);const term=search.value.trim().toLowerCase();const found=rs.filter(r=>!term||[r.title,r.product,r.version,r.kb,r.severity,r.detail_selection,...array(r.exploitation).flatMap(x=>[x.exploited,x.latest_software_release,x.publicly_disclosed])].map(txt).join(" ").toLowerCase().includes(term));for(const r of found){const o=add(select,"option","",[r.cves?.[0],r.product,r.version,r.title].filter(Boolean).join(" · "));o.value=r.id;}select.disabled=!found.length;if(found.some(r=>r.id===before))select.value=before;count.textContent=found.length+" matching detailed records of "+rs.length+" retained in this product scope.";draw();}
+ search.addEventListener("input",options);select.addEventListener("change",draw);options();
 }

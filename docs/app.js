@@ -1,7 +1,7 @@
 "use strict";
 
 const $ = id => document.getElementById(id);
-const VIEWS = {briefing:"Daily briefing",updates:"Update tracker",issues:"Known issues",archive:"Monthly archive",products:"Product dashboards",learning:"Learning center",sources:"Source health"};
+const VIEWS = {briefing:"Daily briefing",updates:"Update tracker",issues:"Known issues",archive:"Monthly archive",products:"Product dashboards",learning:"Learning center",advanced:"Advanced research",sources:"Source health"};
 const state = {latest:null,snapshot:null,archive:[],ai:null,aiError:false,view:"briefing",selectedDate:null,month:null,loading:false,filters:{updates:{q:"",product:"",category:"",status:"",change:""},issues:{q:"",product:"",category:"",status:"",change:""}},limits:{updates:30,issues:30}};
 const fmtDate = new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"long",day:"numeric",year:"numeric"});
 const fmtTime = new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
@@ -33,7 +33,7 @@ function link(parent,label,url,cls=""){const valid=safeUrl(url);if(!valid)return
 function pill(parent,label,kind="neutral"){const p=add(parent,"span","pill "+kind);add(p,"i");p.append(document.createTextNode(" "+label));return p;}
 function setPill(id,label,kind="neutral"){const p=$(id);p.className="pill "+kind;p.replaceChildren(el("i"),document.createTextNode(" "+label));}
 function empty(parent,title,description){const e=add(parent,"div","empty");add(e,"strong","",title);add(e,"p","",description);return e;}
-function isIssue(r){return /issue|safeguard|incident/i.test(txt(r.category));}
+function isIssue(r){return r.category!=="Office fixed issue" && /issue|safeguard|incident/i.test(txt(r.category));}
 function records(s=state.snapshot){return array(s?.records);}
 function sourceMap(s=state.snapshot){return new Map(array(s?.sources).map(src=>[txt(src.id),src]));}
 function isBaseline(s){return !s||s.baseline===true||!isoValid(s.previous_generated_at)}
@@ -92,7 +92,7 @@ function archiveBanner(){
 function render(){
  archiveBanner();
  const s=state.snapshot;
- if(!s){setPill("connection","No snapshot yet");renderBriefing();renderTracker("updates");renderTracker("issues");renderArchive();renderSources();renderDashboard();if(state.view==="learning")piRenderLearning($("learning-root"));return;}
+ if(!s){setPill("connection","No snapshot yet");renderBriefing();renderTracker("updates");renderTracker("issues");renderArchive();renderSources();renderDashboard();if(state.view==="learning")piRenderLearning($("learning-root"));if(state.view==="advanced")piRenderAdvanced($("advanced-root"));return;}
  const c=coverage(s);
  if(!isCurrent())setPill("connection","Archived snapshot","info");
  else if(Date.parse(s.generated_at)>Date.now()+300000||s.date>easternNow().date)setPill("connection","Future snapshot","caution");
@@ -100,17 +100,21 @@ function render(){
  else if(c.total===0||c.successful===0)setPill("connection","No verified checks","bad");
  else if(c.failed>0)setPill("connection","Partial coverage","caution");
  else setPill("connection","Sources checked","good");
- renderBriefing();renderTracker("updates");renderTracker("issues");renderArchive();renderSources();renderDashboard();if(state.view==="learning")piRenderLearning($("learning-root"));
+ renderBriefing();renderTracker("updates");renderTracker("issues");renderArchive();renderSources();renderDashboard();if(state.view==="learning")piRenderLearning($("learning-root"));if(state.view==="advanced")piRenderAdvanced($("advanced-root"));
 }
 function renderBriefing(){
  const s=state.snapshot,list=clear("daily-list");
- if(!s){set("brief-date","Pending publication");set("as-of","No snapshot available");["count-new","count-revised","count-issues","count-sources"].forEach(id=>set(id,"—"));set("count-new-note","Waiting for comparison");set("count-revised-note","Waiting for comparison");set("count-sources-note","No checks published");show("baseline",false);set("daily-title","Latest changes");set("daily-subtitle","No source snapshot has been collected.");empty(list,"Awaiting first collection","The scheduled process will collect public Microsoft records. This is not an all-clear status.");renderAnalysis();renderProducts();return;}
+ if(!s){set("brief-date","Pending publication");set("as-of","No snapshot available");["count-new","count-revised","count-issues","count-sources"].forEach(id=>set(id,"—"));set("count-new-note","Waiting for comparison");set("count-revised-note","Waiting for comparison");set("count-sources-note","No checks published");show("baseline",false);show("source-baseline",false);set("daily-title","Latest changes");set("daily-subtitle","No source snapshot has been collected.");empty(list,"Awaiting first collection","The scheduled process will collect public Microsoft records. This is not an all-clear status.");renderAnalysis();renderProducts();return;}
  const c=coverage(s),rs=records(),baseline=isBaseline(s),changed=rs.filter(isChanged),countIssues=rs.filter(isIssue).length;
  set("brief-date",dateOnly(s.date));set("as-of",freshness(s));
  set("count-new",baseline?"—":rs.filter(r=>r.change==="new").length);set("count-new-note",baseline?"Initial discovery is not an overnight release":"New observations since prior snapshot");
  set("count-revised",baseline?"—":rs.filter(r=>r.change==="revised").length);set("count-revised-note",baseline?"No earlier snapshot for comparison":"Changed records since prior snapshot");
  set("count-issues",countIssues);set("count-sources",c.successful+"/"+c.total);set("count-sources-note",c.failed?c.failed+" checks not successful":"Successful checks in this snapshot");
  show("baseline",baseline);if(baseline)set("baseline","First available snapshot — initial records are a baseline, not necessarily new today. Daily change detection starts with the next comparison.");
+ const newSources=array(s.sources).filter(x=>x.initial_collection_date===s.date&&x.status==="ok");
+ const newDetails=array(s.sources).some(x=>x.detail_initial_collection_date===s.date&&x.status==="ok");
+ const baselineNames=newSources.map(x=>x.name);if(newDetails&&!newSources.some(x=>x.id==="msrc"))baselineNames.push("Expanded MSRC individual advisory details");
+ show("source-baseline",!baseline&&baselineNames.length>0);if(baselineNames.length)set("source-baseline","New source baselines: "+baselineNames.join(" · ")+". Initial historical discoveries are not counted as overnight changes. Explore their records in the product dashboards.");
  set("daily-title",baseline?"Initial source discoveries":"Latest recorded changes");
  set("daily-subtitle",baseline?"Initial observations from Microsoft sources. Use release dates to establish recency.":"Compared with snapshot "+time(s.previous_generated_at)+". Changes indicate observed source differences, not necessarily overnight releases.");
  const items=(baseline?rs:changed).slice().sort((a,b)=>(txt(b.updated_at)||txt(b.released_at)).localeCompare(txt(a.updated_at)||txt(a.released_at))||txt(b.last_seen).localeCompare(txt(a.last_seen)));
@@ -148,9 +152,9 @@ function renderAnalysis(){
  add(parent,"p","muted",a&&!analysisValid(a,s)?"An AI artifact exists but does not match this snapshot. It is not shown.":"This briefing is generated from collected facts without AI interpretation.");
 }
 const productScope=[
- ["Windows 11 24H2",r=>/24H2/i.test(r.product+" "+r.version)],
- ["Windows 11 25H2",r=>/25H2/i.test(r.product+" "+r.version)],
- ["Windows 11 26H2",r=>/26H2/i.test(r.product+" "+r.version)],
+ ["Windows 11 24H2",r=>r.product==="Windows 11"&&r.version==="24H2"],
+ ["Windows 11 25H2",r=>r.product==="Windows 11"&&r.version==="25H2"],
+ ["Windows 11 26H2",r=>r.product==="Windows 11"&&r.version==="26H2"],
  ["Microsoft 365 Apps / Office",r=>/office|365 apps|outlook|excel|word/i.test(r.product)],
  [".NET",r=>/\.net|dotnet/i.test(r.product)],
  ["Microsoft Defender",r=>/defender/i.test(r.product)],
@@ -180,6 +184,8 @@ function renderRecord(parent,r,baseline=isBaseline(state.snapshot)){
  const facts=[["KB",txt(r.kb)],["OS / app build",txt(r.build)],["Version / channel",txt(r.version)],["Source status",txt(r.status)],["Update type",txt(r.update_type)],["Servicing path",txt(r.servicing_path)],["Restart",txt(r.restart)],["Resolution KB",txt(r.resolution_kb)],["Released",r.released_at?time(r.released_at):""],["Updated",r.updated_at?time(r.updated_at):""]].filter(x=>x[1]);
  if(facts.length){const dl=add(n,"div","record-facts");for(const [label,value] of facts){const f=add(dl,"span");add(f,"b","",label);f.append(document.createTextNode(value));}}
  renderCVEs(n,r);renderRemediations(n,r);
+ if(r.detail_selection){const details=add(n,"details","record-details");add(details,"summary","","Individual CVE intelligence & revision history");details.addEventListener("toggle",()=>{if(details.open&&!details.dataset.loaded){details.dataset.loaded="true";piRenderCveDetail(details,r,state.snapshot);}});}
+ if(r.category==="Framework cumulative update"){if(r.support_url)link(n,"Verified Support KB",r.support_url,"tag");if(r.release_note_url)link(n,"Matched Learn release note",r.release_note_url,"tag");if(r.prior_verified_detail){const prior=r.prior_verified_detail,d=add(n,"details","record-details");add(d,"summary","","Previously verified detail — not refreshed this run");add(d,"p","","Observed: "+time(prior.observed_at)+" · release: "+dateOnly(prior.released_at)+" · restart: "+(prior.restart||"Not reported")+" · CVEs: "+(txt(prior.cves)||"Not reported"));if(prior.support_url)link(d,"Previous Microsoft Support evidence",prior.support_url);if(prior.release_note_url)link(d,"Previous Learn evidence",prior.release_note_url);}const rows=array(r.catalog_packages);if(rows.length){const d=add(n,"details","record-details");add(d,"summary","","Catalog package variants");for(const v of rows){const line=add(d,"p","",[v.architecture,v.classification,v.updated_at].map(txt).filter(Boolean).join(" · "));link(line," Microsoft Catalog",v.url);}}}
  const meta=add(n,"div","record-meta");add(meta,"span","",txt(src?.name)||txt(r.source_id));add(meta,"span","","Last observed: "+time(r.last_seen));link(meta,"Official source ↗",r.url);
  const learn=add(meta,"button","button small learn-record-action","Explain this record");learn.type="button";learn.addEventListener("click",()=>piLearnRecord(r.id));
  return n;
@@ -243,7 +249,7 @@ function renderTracker(view){
   const l=clear(view+"-list");if(!state.snapshot){status.textContent="No snapshot loaded.";empty(l,"Waiting for first snapshot","Records will be available after collection; no conclusion is drawn from missing data.");return;}
   const q=(f.q||"").toLowerCase().trim();
   const scope=f.scope?productScope.find(x=>x[0]===f.scope)?.[1]:null;
-  const matched=all.filter(r=>(!scope||scope(r))&&["product","version","category","status","change"].every(k=>!f[k]||txt(r[k])===f[k])&&(!q||[r.id,r.product,r.category,r.status,r.kb,r.build,r.version,r.title,r.summary,txt(r.cves),r.severity,r.url,r.servicing_path,r.update_type,r.resolution_kb].map(txt).join(" ").toLowerCase().includes(q))).sort((a,b)=>(txt(b.updated_at)||txt(b.released_at)).localeCompare(txt(a.updated_at)||txt(a.released_at))||txt(b.last_seen).localeCompare(txt(a.last_seen)));
+  const matched=all.filter(r=>(!scope||scope(r))&&["product","version","category","status","change"].every(k=>!f[k]||txt(r[k])===f[k])&&(!q||[r.id,r.product,r.category,r.status,r.kb,r.build,r.version,r.title,r.summary,txt(r.cves),r.severity,r.url,r.servicing_path,r.update_type,r.resolution_kb,r.channel,r.framework_versions,r.architecture,r.reported_month].map(txt).join(" ").toLowerCase().includes(q))).sort((a,b)=>(txt(b.updated_at)||txt(b.released_at)).localeCompare(txt(a.updated_at)||txt(a.released_at))||txt(b.last_seen).localeCompare(txt(a.last_seen)));
   status.textContent=matched.length+" of "+all.length+" retained records"+(f.scope?" · "+f.scope:"");
   if(!matched.length){empty(l,"No matching records",all.length?"Try another search or clear the filters.":"The source collection has no retained records in this view. This is not an all-clear.");return;}
   renderEvidenceTable(l,matched,view==="issues",isBaseline(state.snapshot),state.limits[view]);
@@ -280,7 +286,7 @@ function renderSources(){
  if(!ss.length){empty(list,"No source checks published","The initial collection will show check outcomes, source URLs and record counts here.");return;}
  ss.forEach(s=>{
   const row=add(list,"article","record source-card"),left=add(row,"div");const h=add(left,"h3");link(h,txt(s.name)||txt(s.id),s.url);add(left,"small","",txt(s.url));const right=add(row,"div","source-meta");pill(right,s.status==="ok"?"Checked successfully":s.status==="error"?"Check failed":"Not confirmed",s.status==="ok"?"good":"caution");
-  const det=add(right,"div");add(det,"p","","Checked: "+time(s.checked_at));add(det,"p","","Last successful check: "+time(s.last_success_at));if(Number.isInteger(s.record_count))add(det,"p","",s.record_count+" records reported");
+  const det=add(right,"div");add(det,"p","","Checked: "+time(s.checked_at));add(det,"p","","Last successful check: "+time(s.last_success_at));if(Number.isInteger(s.record_count))add(det,"p","",s.record_count+" records reported");if(s.initial_collection_date)add(det,"p","","First successful collection: "+dateOnly(s.initial_collection_date));if(s.detail_initial_collection_date)add(det,"p","","Expanded CVE detail baseline: "+dateOnly(s.detail_initial_collection_date));
   if(txt(s.error))add(row,"p","source-error","Collection detail: "+txt(s.error).slice(0,500));
  });
 }

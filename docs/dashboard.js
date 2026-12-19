@@ -262,7 +262,7 @@ function renderProductDashboard(){
   dashboardAction(parent,"Open Windows tracker",()=>dashboardSearch("updates",{product:"Windows 11"}));
  }else if(p.id==="office"){
   const channels=dashboardSection(parent,"Microsoft 365 Apps channel builds","Most recent dated record(s) per channel and version in this snapshot; supported channel/version combinations and tenant applicability must still be verified.");
-  dashboardDataTable(channels,dashboardLatestPer(rs.filter(r=>r.category==="Office update"),r=>JSON.stringify([r.channel||r.source_id,r.version])),"Microsoft 365 Apps channel builds",[["Channel",r=>r.channel||"Not reported"],["Version",r=>r.version],["Build",r=>r.build],["Released",r=>dateOnly(dashboardDate(r))]],18);
+  dashboardDataTable(channels,dashboardLatestPer(rs.filter(r=>r.category==="Office update"&&r.source_id==="office-history"),r=>JSON.stringify([r.channel||r.source_id,r.version])),"Microsoft 365 Apps channel builds",[["Channel",r=>r.channel||"Not reported"],["Version",r=>r.version],["Build",r=>r.build],["Released",r=>dateOnly(dashboardDate(r))]],18);
   const security=dashboardSection(parent,"Office security updates","Captured security update records for Microsoft 365 Apps, Office and LTSC.");
   dashboardDataTable(security,rs.filter(r=>r.category==="Office security update").sort(dashboardSort),"Office security updates",[["Security update",r=>r.title],["Product",r=>r.product],["KB / build",r=>r.kb||r.build],["Released",r=>dateOnly(dashboardDate(r))]]);
   const issues=dashboardSection(parent,"Office application known issues");renderOverviewIssues(add(issues,"div"),rs,12,false);
@@ -271,8 +271,8 @@ function renderProductDashboard(){
  }else if(p.id==="dotnet"){
   const runtimes=dashboardSection(parent,".NET runtime releases","The public .NET release metadata reports runtime versions separately from Windows .NET Framework servicing.");
   dashboardDataTable(runtimes,rs.filter(r=>r.product===".NET"&&["Security update","Runtime update"].includes(r.category)).sort(dashboardSort),".NET runtime releases",[["Runtime",r=>r.title],["Version",r=>r.version],["Runtime build",r=>r.build],["Classification",r=>r.category],["Released",r=>dateOnly(dashboardDate(r))]]);
-  const framework=dashboardSection(parent,".NET Framework advisories","This feed captures MSRC advisory groups, not a complete .NET Framework standalone installation inventory. Consult each individual CVE's applicable KBs.");
-  dashboardDataTable(framework,rs.filter(r=>r.product===".NET Framework").sort(dashboardSort),".NET Framework security advisories",[["Advisory",r=>r.title],["Version",r=>r.version],["Severity",r=>r.severity],["Updated",r=>dateOnly(dashboardDate(r,"updated_at"))]]);
+  const framework=dashboardSection(parent,".NET Framework advisories","MSRC advisory records are distinct from cumulative update packages and do not establish a device installation inventory. Consult each individual CVE's applicable KBs.");
+  dashboardDataTable(framework,rs.filter(r=>r.product===".NET Framework"&&r.category==="Security advisory").sort(dashboardSort),".NET Framework security advisories",[["Advisory",r=>r.title],["Version",r=>r.version],["Severity",r=>r.severity],["Updated",r=>dateOnly(dashboardDate(r,"updated_at"))]]);
   dashboardAdvisories(parent,rs.filter(r=>r.product===".NET"));
   dashboardAction(parent,"Open .NET tracker",()=>dashboardSearch("updates",{scope:".NET"}));
  }else{

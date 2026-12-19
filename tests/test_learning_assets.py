@@ -22,14 +22,14 @@ class Pages(HTMLParser):
 class LearningAssetTests(unittest.TestCase):
     def test_learning_assets_are_local_and_present(self):
         page=Pages((DOCS/'index.html').read_text())
-        self.assertIn('view-learning',page.ids); self.assertIn('learning-root',page.ids)
+        self.assertIn('view-learning',page.ids); self.assertIn('learning-root',page.ids); self.assertIn('advanced-root',page.ids)
         self.assertEqual(len(page.ids),len(set(page.ids)))
-        for name in ['learning.js','learning-content.js','learning-assess.js','product-insights.js']:
+        for name in ['learning.js','learning-content.js','learning-assess.js','product-insights.js','advanced-research.js']:
             self.assertIn(name,page.scripts); self.assertTrue((DOCS/name).is_file())
         for path in page.scripts+page.styles:
             self.assertNotIn('://',path); self.assertTrue((DOCS/path).is_file())
     def test_javascript_syntax(self):
-        for path in ['app.js','dashboard.js','learning.js','learning-content.js','learning-assess.js','product-insights.js']:
+        for path in ['app.js','dashboard.js','learning.js','learning-content.js','learning-assess.js','product-insights.js','advanced-research.js']:
             with self.subTest(path=path):
                 result=subprocess.run(['node','--check',str(DOCS/path)],capture_output=True,text=True)
                 self.assertEqual(result.returncode,0,result.stderr)

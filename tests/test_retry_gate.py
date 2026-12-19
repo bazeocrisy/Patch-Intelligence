@@ -13,6 +13,11 @@ class RetryGateTests(unittest.TestCase):
     def test_complete_eastern_snapshot_skips_retry(self):
         self.assertFalse(needs_refresh(self.snap(), "schedule", "53 6 * * *", self.now()))
 
+    def test_new_configured_sources_force_retry(self):
+        snap = self.snap(); snap["sources"] = [{"id":"old"}]
+        self.assertTrue(needs_refresh(snap, "schedule", "53 6 * * *", self.now(), {"old","new"}))
+        self.assertFalse(needs_refresh(snap, "schedule", "53 6 * * *", self.now(), {"old"}))
+
     def test_partial_coverage_retries(self):
         snap = self.snap()
         snap["coverage"] = {"total": 15, "successful": 14, "failed": 1}
