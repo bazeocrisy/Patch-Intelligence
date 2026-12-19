@@ -249,10 +249,10 @@ function renderProductDashboard(){
  const academy=add(heading,"div","academy-lesson-links");add(academy,"strong","","Related Academy lessons: ");
  for(const [label,index] of lessons[p.id]){const a=add(academy,"a","tag",label+" ↗");a.href="https://bazeocrisy.github.io/Microsoft-Update-Academy/#"+index;a.target="_blank";a.rel="noopener noreferrer";}
 
- if(!state.snapshot){empty(parent,"Awaiting source records","This dashboard will be populated by the scheduled source collection.");return;}
+ if(!state.snapshot){empty(parent,"Awaiting source records","This dashboard will be populated by the scheduled source collection.");piRenderProductInsights(parent,p.id,[],null);return;}
  dashboardCoverage(parent);
  const rs=records().filter(p.matches);
- if(!rs.length){empty(parent,"No captured product records","Review source health; this is not an all-clear.");return;}
+ if(!rs.length){empty(parent,"No captured product records","Review source health; this is not an all-clear.");piRenderProductInsights(parent,p.id,rs,state.snapshot);return;}
  add(heading,"small","",rs.length+" retained records · Snapshot "+dateOnly(state.snapshot.date));
  if(p.id==="windows"){
   const matrix=dashboardSection(parent,"Windows build comparison","Follow each Windows version and servicing path from the first release of the month to the latest.");renderOverviewMatrix(add(matrix,"div"));
@@ -270,7 +270,7 @@ function renderProductDashboard(){
   dashboardAction(parent,"Open Office and Microsoft 365 tracker",()=>dashboardSearch("updates",{scope:"Microsoft 365 Apps / Office"}));
  }else if(p.id==="dotnet"){
   const runtimes=dashboardSection(parent,".NET runtime releases","The public .NET release metadata reports runtime versions separately from Windows .NET Framework servicing.");
-  dashboardDataTable(runtimes,rs.filter(r=>r.product===".NET"&&r.category==="Security update").sort(dashboardSort),".NET runtime releases",[["Runtime",r=>r.title],["Version",r=>r.version],["Runtime build",r=>r.build],["Released",r=>dateOnly(dashboardDate(r))]]);
+  dashboardDataTable(runtimes,rs.filter(r=>r.product===".NET"&&["Security update","Runtime update"].includes(r.category)).sort(dashboardSort),".NET runtime releases",[["Runtime",r=>r.title],["Version",r=>r.version],["Runtime build",r=>r.build],["Classification",r=>r.category],["Released",r=>dateOnly(dashboardDate(r))]]);
   const framework=dashboardSection(parent,".NET Framework advisories","This feed captures MSRC advisory groups, not a complete .NET Framework standalone installation inventory. Consult each individual CVE's applicable KBs.");
   dashboardDataTable(framework,rs.filter(r=>r.product===".NET Framework").sort(dashboardSort),".NET Framework security advisories",[["Advisory",r=>r.title],["Version",r=>r.version],["Severity",r=>r.severity],["Updated",r=>dateOnly(dashboardDate(r,"updated_at"))]]);
   dashboardAdvisories(parent,rs.filter(r=>r.product===".NET"));
@@ -284,6 +284,7 @@ function renderProductDashboard(){
   dashboardAction(parent,"Open Defender tracker",()=>dashboardSearch("updates",{product:"Microsoft Defender"}));
   dashboardAction(parent,"Open Intune tracker",()=>dashboardSearch("updates",{product:"Microsoft Intune"}));
  }
+ piRenderProductInsights(parent,p.id,rs,state.snapshot);
 }
 function renderDashboard(){
  if($("overview-matrix"))renderOverviewMatrix($("overview-matrix"));

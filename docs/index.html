@@ -5,9 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Daily Microsoft release and servicing intelligence based on public Microsoft documentation.">
 <title>Patch Intelligence — Daily Microsoft update briefing</title>
-<link rel="stylesheet" href="style.css?v=chrono-20261219">
-<script src="app.js" defer></script>
-<script src="dashboard.js?v=chrono-20261219" defer></script>
+<link rel="stylesheet" href="style.css?v=learn-20261219">
+<link rel="stylesheet" href="learning.css?v=learn-20261219">
+<script src="app.js?v=learn-20261219" defer></script>
+<script src="dashboard.js?v=learn-20261219" defer></script>
+<script src="learning-content.js?v=learn-20261219" defer></script>
+<script src="learning-assess.js?v=learn-20261219" defer></script>
+<script src="product-insights.js?v=learn-20261219" defer></script>
+<script src="learning.js?v=learn-20261219" defer></script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
@@ -26,6 +31,7 @@
     <a href="#sources" class="nav-link" data-view="sources"><span aria-hidden="true">≡</span> Source health</a>
   </nav>
   <p class="nav-caption">LEARNING</p>
+  <a href="#learning" class="nav-link" data-view="learning"><span aria-hidden="true">◇</span> Learning center</a>
   <a class="nav-link external" href="https://bazeocrisy.github.io/Microsoft-Update-Academy/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">↗</span> Update Academy <span class="external-arrow" aria-hidden="true">↗</span></a>
   </div>
   <div class="sidebar-foot"><div class="schedule"><span class="schedule-icon" aria-hidden="true">◷</span><div><strong>7:00 AM ET</strong><small>Target daily briefing</small></div></div><p>Independent training and intelligence. Not affiliated with Microsoft.</p></div>
@@ -50,6 +56,7 @@
     <a href="#overview-timeline-title">Timeline</a>
     <a href="#overview-issues-title">Known issues</a>
   </nav>
+  <section class="panel study-bridge" aria-label="Daily learning"><div><h2>Study the briefing</h2><p>Understand today’s source evidence, compare servicing paths, and test your knowledge.</p></div><a class="button primary" href="#learning">Open Learning center ↗</a></section>
   <div id="baseline" class="notice hidden"></div>
   <div class="stats-grid" aria-label="Snapshot statistics">
     <article class="stat"><p><span class="metric-icon blue" aria-hidden="true">↗</span> New records</p><strong id="count-new">—</strong><small id="count-new-note">Since previous successful observation</small></article>
@@ -107,6 +114,10 @@
   <div class="panel monthly-matrix"><div class="panel-title"><div><h2>Windows servicing matrix</h2><p class="muted matrix-explainer">Release dates in the selected month from the latest retained Microsoft records. Missing fields remain unknown.</p></div></div><div id="matrix-list"></div></div>
   <section class="panel monthly-matrix" aria-labelledby="archive-timeline-title"><div class="panel-title"><div><h2 id="archive-timeline-title">Monthly release timeline</h2><p class="panel-description">Selected month from the displayed snapshot’s retained records.</p></div></div><div id="archive-timeline"></div></section>
   <div class="panel monthly-advice"><h2>Monthly servicing checklist</h2><ol><li>Review applicable branch, product edition and servicing channel.</li><li>Match standard, baseline, hotpatch and out-of-band packages to Microsoft release history.</li><li>Track KBs, CVEs, known issues, restart state and verified builds.</li><li>Keep the original target population and investigate unresolved evidence.</li></ol><a href="https://learn.microsoft.com/en-us/windows/deployment/update/release-cycle" target="_blank" rel="noopener noreferrer">Microsoft release cycle ↗</a></div>
+</section>
+<section id="view-learning" class="hidden" aria-labelledby="learning-title">
+  <div class="section-head intro-simple"><div><h1 id="learning-title">Learning center</h1><p>Turn real Microsoft servicing information into personal technical knowledge.</p></div><a href="https://bazeocrisy.github.io/Microsoft-Update-Academy/" class="button" target="_blank" rel="noopener noreferrer">Open Update Academy ↗</a></div>
+  <div id="learning-root"></div>
 </section>
 <section id="view-sources" class="hidden" aria-labelledby="sources-title">
   <div class="section-head intro-simple"><div><p class="eyebrow">PROVENANCE & RELIABILITY</p><h1 id="sources-title">Source health</h1><p>Collection status, timestamps and official URLs. Retained records may be older than this briefing.</p></div></div>

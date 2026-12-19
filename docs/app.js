@@ -1,7 +1,7 @@
 "use strict";
 
 const $ = id => document.getElementById(id);
-const VIEWS = {briefing:"Daily briefing",updates:"Update tracker",issues:"Known issues",archive:"Monthly archive",products:"Product dashboards",sources:"Source health"};
+const VIEWS = {briefing:"Daily briefing",updates:"Update tracker",issues:"Known issues",archive:"Monthly archive",products:"Product dashboards",learning:"Learning center",sources:"Source health"};
 const state = {latest:null,snapshot:null,archive:[],ai:null,aiError:false,view:"briefing",selectedDate:null,month:null,loading:false,filters:{updates:{q:"",product:"",category:"",status:"",change:""},issues:{q:"",product:"",category:"",status:"",change:""}},limits:{updates:30,issues:30}};
 const fmtDate = new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"long",day:"numeric",year:"numeric"});
 const fmtTime = new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
@@ -92,7 +92,7 @@ function archiveBanner(){
 function render(){
  archiveBanner();
  const s=state.snapshot;
- if(!s){setPill("connection","No snapshot yet");renderBriefing();renderTracker("updates");renderTracker("issues");renderArchive();renderSources();renderDashboard();return;}
+ if(!s){setPill("connection","No snapshot yet");renderBriefing();renderTracker("updates");renderTracker("issues");renderArchive();renderSources();renderDashboard();if(state.view==="learning")piRenderLearning($("learning-root"));return;}
  const c=coverage(s);
  if(!isCurrent())setPill("connection","Archived snapshot","info");
  else if(Date.parse(s.generated_at)>Date.now()+300000||s.date>easternNow().date)setPill("connection","Future snapshot","caution");
@@ -100,7 +100,7 @@ function render(){
  else if(c.total===0||c.successful===0)setPill("connection","No verified checks","bad");
  else if(c.failed>0)setPill("connection","Partial coverage","caution");
  else setPill("connection","Sources checked","good");
- renderBriefing();renderTracker("updates");renderTracker("issues");renderArchive();renderSources();renderDashboard();
+ renderBriefing();renderTracker("updates");renderTracker("issues");renderArchive();renderSources();renderDashboard();if(state.view==="learning")piRenderLearning($("learning-root"));
 }
 function renderBriefing(){
  const s=state.snapshot,list=clear("daily-list");
@@ -181,6 +181,7 @@ function renderRecord(parent,r,baseline=isBaseline(state.snapshot)){
  if(facts.length){const dl=add(n,"div","record-facts");for(const [label,value] of facts){const f=add(dl,"span");add(f,"b","",label);f.append(document.createTextNode(value));}}
  renderCVEs(n,r);renderRemediations(n,r);
  const meta=add(n,"div","record-meta");add(meta,"span","",txt(src?.name)||txt(r.source_id));add(meta,"span","","Last observed: "+time(r.last_seen));link(meta,"Official source ↗",r.url);
+ const learn=add(meta,"button","button small learn-record-action","Explain this record");learn.type="button";learn.addEventListener("click",()=>piLearnRecord(r.id));
  return n;
 }
 function renderCVEs(parent,r){
