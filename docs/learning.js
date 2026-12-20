@@ -90,7 +90,7 @@ function piLearnHeading(root,tab){
 function piLearningOpen(tab){
  if(!PI_LEARN_TABS.some(t=>t[0]===tab))tab="lesson";piLearningTab=tab;
  if(state.view!=="learning"){navigate("learning");return;}
- if(piLearningActiveRoot){piRenderLearning(piLearningActiveRoot);piLearningActiveRoot.querySelector(".pi-learn-view-heading")?.focus({preventScroll:true});}
+ if(piLearningActiveRoot){piRenderLearning(piLearningActiveRoot);piLearningActiveRoot.querySelector(".pi-learn-view-heading")?.focus();}
 }
 function piLearnRecord(recordId){
  piLearningRecordId=typeof recordId==="string"?recordId:"";
@@ -304,12 +304,12 @@ function piLearnCases(root){
   const qs=piLearnArray(c.questions).filter(q=>piLearnArray(q.choices).length>=2&&piLearnQuestionIndex(q)>=0&&piLearnQuestionIndex(q)<q.choices.length);if(!qs.length)return;
   const quiz=add(holder,"form","pi-learn-case-quiz");add(quiz,"h3","","Case assessment");const responses=new Map();
   const fields=qs.map((q,i)=>{const fs=add(quiz,"fieldset","pi-learn-question");add(fs,"legend","",(i+1)+". "+txt(q.question));q.choices.forEach((x,j)=>{const label=add(fs,"label","pi-learn-choice");const input=add(label,"input");input.type="radio";input.name="pi-case-"+i;input.value=String(j);input.required=true;input.addEventListener("change",()=>responses.set(i,j));add(label,"span","",x);});const result=add(fs,"p","pi-learn-feedback");result.hidden=true;return {fs,result};});
-  const button=add(quiz,"button","button primary","Check answers");button.type="submit";const output=add(quiz,"p","pi-learn-feedback");output.hidden=true;
+  const button=add(quiz,"button","button primary","Check answers");button.type="submit";const output=add(quiz,"p","pi-learn-feedback");output.hidden=true;output.setAttribute("role","status");output.tabIndex=-1;
   quiz.addEventListener("submit",event=>{
-   event.preventDefault();if(responses.size!==qs.length){output.hidden=false;output.textContent="Answer every question first.";return;}
+   event.preventDefault();if(responses.size!==qs.length){output.hidden=false;output.textContent="Answer every question first.";output.focus();return;}
    let score=0;qs.forEach((q,i)=>{const answer=piLearnQuestionIndex(q),ok=responses.get(i)===answer;score+=Number(ok);const f=fields[i];f.result.hidden=false;f.result.className="pi-learn-feedback "+(ok?"good":"bad");f.result.textContent=(ok?"Correct. ":"Not quite. Correct answer: "+txt(q.choices[answer])+". ")+txt(q.explanation);for(const x of f.fs.querySelectorAll("input"))x.disabled=true;});button.disabled=true;
    storage.cases[c.id]={score,total:qs.length,completed:piLearnTime()};const saved=piLearningSave();
-   output.hidden=false;output.className="pi-learn-feedback info";output.textContent="Score: "+score+" / "+qs.length+(saved?" · saved in this browser.":" · browser storage unavailable; score not persisted.");output.setAttribute("role","status");piLearnUpdateProgress();piLearnButton(quiz,"Retry case",draw);
+   output.hidden=false;output.className="pi-learn-feedback info";output.textContent="Score: "+score+" / "+qs.length+(saved?" · saved in this browser.":" · browser storage unavailable; score not persisted.");piLearnUpdateProgress();piLearnButton(quiz,"Retry case",()=>{draw();holder.querySelector("fieldset input")?.focus();});output.focus();
   });
  }
  s.addEventListener("change",()=>{piLearningCaseId=s.value;draw();});draw();
@@ -322,23 +322,23 @@ function piLearnNotebook(root){
  const body=piLearnLabel(edit,"Your note","textarea",draft.body||"","What did I learn? What do I still need to investigate?");body.maxLength=10000;body.required=true;body.rows=7;
  function saveDraft(){piLearningEditor={id:draft.id||"",title:title.value,body:body.value,recordId:draft.recordId||""};}title.addEventListener("input",saveDraft);body.addEventListener("input",saveDraft);
  if(draft.recordId){const record=records().find(r=>r.id===draft.recordId);add(edit,"p","pi-learn-sub",record?"Related record: "+record.title:"Related historical record ID: "+draft.recordId);}
- const actions=add(edit,"div","pi-learn-actions");const save=add(actions,"button","button primary",draft.id?"Update note":"Save note");save.type="submit";piLearnButton(actions,"Clear editor",()=>{piLearningEditor=null;piRenderLearning(piLearningActiveRoot);});
+ const actions=add(edit,"div","pi-learn-actions");const save=add(actions,"button","button primary",draft.id?"Update note":"Save note");save.type="submit";piLearnButton(actions,"Clear editor",()=>{piLearningEditor=null;piRenderLearning(piLearningActiveRoot);piLearningActiveRoot?.querySelector(".pi-learn-note-form input")?.focus();});
  const status=add(edit,"p","pi-learn-feedback");status.setAttribute("role","status");status.hidden=true;
  edit.addEventListener("submit",e=>{
   e.preventDefault();const t=title.value.trim(),b=body.value.trim();if(!t||!b){status.hidden=false;status.textContent="Enter a title and note.";return;}
   const idx=storage.notes.findIndex(n=>n.id===draft.id);
   if(idx<0&&storage.notes.length>=200){status.hidden=false;status.textContent="Notebook limit reached (200 notes). Export a backup and remove a note.";return;}
   const n={id:idx<0?piLearnId():draft.id,title:t,body:b,updated:piLearnTime(),recordId:draft.recordId||""};
-  if(idx>=0)storage.notes[idx]=n;else storage.notes.unshift(n);piLearningEditor=null;const saved=piLearningSave();piRenderLearning(piLearningActiveRoot);const live=piLearningActiveRoot?.querySelector(".pi-learn-notebook-status");if(live)live.textContent=saved?"Note saved in this browser.":"Saved for this session only; export a backup before reloading.";
+  if(idx>=0)storage.notes[idx]=n;else storage.notes.unshift(n);piLearningEditor=null;const saved=piLearningSave();piRenderLearning(piLearningActiveRoot);const live=piLearningActiveRoot?.querySelector(".pi-learn-notebook-status");if(live){live.textContent=saved?"Note saved in this browser.":"Saved for this session only; export a backup before reloading.";live.focus();}
  });
  const utility=add(p,"div","pi-learn-actions pi-learn-notebook-tools");
  piLearnButton(utility,"Export notebook JSON",()=>piLearnDownload({version:1,format:"patch-intelligence-notes",notes:storage.notes},"patch-intelligence-notes.json"));
  const importLabel=add(utility,"label","pi-learn-label","Import notebook JSON");const file=add(importLabel,"input","pi-learn-input");file.type="file";file.accept=".json,application/json";
- const result=add(p,"p","pi-learn-notebook-status");result.setAttribute("role","status");
+ const result=add(p,"p","pi-learn-notebook-status");result.setAttribute("role","status");result.tabIndex=-1;
  file.addEventListener("change",async()=>{
   const f=file.files?.[0];if(!f)return;if(f.size>2500000){result.textContent="Import exceeds the notebook size limit.";return;}
   try{const obj=JSON.parse(await f.text());if(!piLearnObj(obj)||obj.version!==1||obj.format!=="patch-intelligence-notes"||!Array.isArray(obj.notes))throw Error("Unsupported note format");
-   const cleaned=piLearnSafeNotes(obj.notes);if(!cleaned.length&&obj.notes.length)throw Error("No valid notes in file");const have=new Set(storage.notes.map(n=>n.id));const fresh=cleaned.filter(n=>!have.has(n.id));let allowed=Math.max(0,200-storage.notes.length);const added=fresh.slice(0,allowed);storage.notes.push(...added);const saved=piLearningSave();piRenderLearning(piLearningActiveRoot);const live=piLearningActiveRoot?.querySelector(".pi-learn-notebook-status");if(live)live.textContent="Imported "+added.length+" note(s); existing notes kept. "+(fresh.length>added.length?"Some notes exceeded capacity. ":"")+(saved?"":"Not persisted; export before leaving.");
+   const cleaned=piLearnSafeNotes(obj.notes);if(!cleaned.length&&obj.notes.length)throw Error("No valid notes in file");const have=new Set(storage.notes.map(n=>n.id));const fresh=cleaned.filter(n=>!have.has(n.id));let allowed=Math.max(0,200-storage.notes.length);const added=fresh.slice(0,allowed);storage.notes.push(...added);const saved=piLearningSave();piRenderLearning(piLearningActiveRoot);const live=piLearningActiveRoot?.querySelector(".pi-learn-notebook-status");if(live){live.textContent="Imported "+added.length+" note(s); existing notes kept. "+(fresh.length>added.length?"Some notes exceeded capacity. ":"")+(saved?"":"Not persisted; export before leaving.");live.focus();}
   }catch(e){result.textContent="Import failed. Use a valid Patch Intelligence notebook JSON backup.";}finally{file.value="";}
  });
  add(p,"h3","pi-learn-notes-title","My notes ("+storage.notes.length+")");const list=add(p,"div","pi-learn-notes");
@@ -346,7 +346,7 @@ function piLearnNotebook(root){
  for(const n of storage.notes.slice().sort((a,b)=>b.updated.localeCompare(a.updated))){
   const card=add(list,"article","pi-learn-mini");add(card,"h3","",n.title);add(card,"small","pi-learn-sub","Saved "+piLearnDate(n.updated));add(card,"p","pi-learn-note-body",n.body);
   const row=add(card,"div","pi-learn-actions");if(n.recordId&&records().some(r=>r.id===n.recordId))piLearnButton(row,"Open related record",()=>piLearnRecord(n.recordId),"button small");piLearnButton(row,"Edit",()=>{piLearningEditor={...n};piRenderLearning(piLearningActiveRoot);piLearningActiveRoot?.querySelector(".pi-learn-note-form input")?.focus();},"button small");
-  const del=piLearnButton(row,"Delete note",()=>{del.hidden=true;confirm.hidden=false;confirm.focus();},"button small");const confirm=piLearnButton(row,"Confirm delete",()=>{storage.notes=storage.notes.filter(v=>v.id!==n.id);if(piLearningEditor?.id===n.id)piLearningEditor=null;piLearningSave();piRenderLearning(piLearningActiveRoot);},"button small");confirm.hidden=true;
+  const del=piLearnButton(row,"Delete note",()=>{del.hidden=true;confirm.hidden=false;confirm.focus();},"button small");const confirm=piLearnButton(row,"Confirm delete",()=>{storage.notes=storage.notes.filter(v=>v.id!==n.id);if(piLearningEditor?.id===n.id)piLearningEditor=null;piLearningSave();piRenderLearning(piLearningActiveRoot);const live=piLearningActiveRoot?.querySelector(".pi-learn-notebook-status");if(live){live.textContent="Note removed.";live.focus();}},"button small");confirm.hidden=true;
  }
 }
 function piLearnPrompt(r,question){
