@@ -133,7 +133,7 @@ function renderOverviewTimeline(parent,month=dashboardMonth()){
  const timeline=add(parent,"div","dashboard-timeline");
  for(const day of days){
   const row=add(timeline,"article","timeline-row");
-  const d=add(row,"div","timeline-date");add(d,"small","",new Date(day+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",timeZone:"UTC"}));add(d,"strong","",day.slice(8));d.setAttribute("aria-label",dateOnly(day));
+  const d=add(row,"time","timeline-date");d.dateTime=day;add(d,"span","sr-only",dateOnly(day));add(d,"small","",new Date(day+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",timeZone:"UTC"})).setAttribute("aria-hidden","true");add(d,"strong","",day.slice(8)).setAttribute("aria-hidden","true");
   const scoped=rs.filter(r=>dashboardDate(r)===day);
   for(const [lane,label] of [["standard","Standard"],["hotpatch","Hotpatch / companion"]]){
    const laneEl=add(row,"div","timeline-lane timeline-"+lane);add(laneEl,"h3","",label);
@@ -161,7 +161,7 @@ function dashboardIssueGroups(rs){
 }
 function dashboardSearch(view,filters={}){
  state.filters[view]={q:"",product:"",category:"",status:"",change:"",...filters};
- state.limits[view]=30;navigate(view);renderTracker(view);
+ state.limits[view]=30;navigate(view);
 }
 function dashboardAction(parent,label,fn){const b=add(parent,"button","button dashboard-record-button",label);b.type="button";b.addEventListener("click",fn);return b;}
 function renderOverviewIssues(parent,rs=records(),limit=8,button=true){
