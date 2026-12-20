@@ -1,6 +1,6 @@
 /* Advanced research sections share the existing enterprise theme and work at mobile widths. */
 .pi-adv-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.pi-adv-tabs>button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:650}
+.pi-adv-tabs>button{transition:none}.pi-adv-tabs>button[aria-pressed="true"]{background:#1d5aa4;color:#fff;border-color:var(--blue);font-weight:650}
 .pi-adv-panel{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:15px}.pi-adv-results,.pi-adv-content,.pi-adv-lifecycle{min-width:0}
 .pi-adv-panel h2{font-size:22px;margin:0;line-height:1.25;letter-spacing:-.3px}
 .pi-adv-panel h3{font-size:17px;line-height:1.3;margin:0}
