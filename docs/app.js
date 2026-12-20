@@ -19,6 +19,7 @@ function clear(id){const e=typeof id==="string"?$(id):id;e.replaceChildren();ret
 function set(id,value){$(id).textContent=txt(value);}
 function show(id,on){$(id).classList.toggle("hidden",!on)}
 function notify(message){set("announcement",message)}
+function focusLocation(target){if(!target)return; if(!target.matches("button, input, select, textarea, a[href], summary, [tabindex]"))target.tabIndex=-1;target.focus();}
 function warn(message){set("error-bar",message);show("error-bar",!!message)}
 function safeUrl(input){
   if(typeof input!=="string" || input.length>2048)return null;
@@ -77,7 +78,7 @@ function route(){
  state.view=Object.hasOwn(VIEWS,raw)?raw:"briefing";
  for(const id of Object.keys(VIEWS)){show("view-"+id,id===state.view);const a=document.querySelector('[data-view="'+id+'"]');if(id===state.view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
  set("breadcrumb",VIEWS[state.view]);$("nav-group").classList.remove("open");$("menu-toggle").setAttribute("aria-expanded","false");render();
- if(previousView!==state.view){window.scrollTo(0,0);if(!$("content").contains(document.activeElement))$("content").focus({preventScroll:true});}
+ if(previousView!==state.view){window.scrollTo(0,0);if(!$("view-"+state.view).contains(document.activeElement))focusLocation($(state.view+"-title"));}
  if(shortcut&&$(raw)){$(raw).tabIndex=-1;$(raw).focus({preventScroll:true});$(raw).scrollIntoView({block:"start"});}
 }
 function navigate(view){if(location.hash==="#"+view)route();else location.hash=view;}
@@ -166,7 +167,7 @@ function renderProducts(){
    const row=add(p,"div","product-row"),l=add(row,"span");add(l,"i","product-dot");add(l,"strong","",name);
    if(!state.snapshot){add(row,"small","","Pending");continue;}
    const matches=all.filter(matcher);
-   if(matches.length){const b=add(row,"button","",matches.length+" "+(matches.length===1?"record":"records"));b.type="button";b.addEventListener("click",()=>{state.filters.updates={q:"",product:"",category:"",status:"",change:"",scope:name};navigate("updates");renderTracker("updates");});}
+   if(matches.length){const b=add(row,"button","",matches.length+" "+(matches.length===1?"record":"records"));b.type="button";b.setAttribute("aria-label",b.textContent+" for "+name);b.addEventListener("click",()=>{state.filters.updates={q:"",product:"",category:"",status:"",change:"",scope:name};navigate("updates");});}
    else add(row,"small","","No records");
  }
  add(p,"p","muted","Counts are retained observations, not confirmed installations.");
@@ -201,13 +202,13 @@ function renderRemediations(parent,r){
  const variants=array(r.remediations).filter(x=>x&&typeof x==="object");if(!variants.length)return;
  const details=add(parent,"details","record-details");add(details,"summary","",variants.length+" MSRC remediation "+(variants.length===1?"path":"paths"));
  const wrap=add(details,"div","matrix-wrap remediation-wrap");wrap.tabIndex=0;wrap.setAttribute("role","region");wrap.setAttribute("aria-label","Scrollable MSRC remediation paths");
- const table=add(wrap,"table","matrix-table"),thead=add(table,"thead"),tr=add(thead,"tr");["KB","Fixed build","Type","Restart"].forEach(t=>{const th=add(tr,"th","",t);th.scope="col"});
+ const table=add(wrap,"table","matrix-table");add(table,"caption","sr-only","MSRC remediation paths");const thead=add(table,"thead"),tr=add(thead,"tr");["KB","Fixed build","Type","Restart"].forEach(t=>{const th=add(tr,"th","",t);th.scope="col"});
  const body=add(table,"tbody");variants.forEach(v=>{const row=add(body,"tr");["kb","build","update_type","restart"].forEach(k=>add(row,"td","",txt(v[k])||"Not reported"));});
 }
 // Evidence inventory is deliberately collapsed into a sortable, accessible table.
 function renderEvidenceTable(parent,rows,issues=false,baseline=isBaseline(state.snapshot),limit=rows.length){
  const wrap=add(parent,"div","matrix-wrap evidence-wrap");wrap.tabIndex=0;wrap.setAttribute("role","region");wrap.setAttribute("aria-label",issues?"Scrollable issue evidence table":"Scrollable update evidence table");
- const table=add(wrap,"table","matrix-table overview-table evidence-table"),head=add(table,"thead"),tr=add(head,"tr"),body=add(table,"tbody");
+ const table=add(wrap,"table","matrix-table overview-table evidence-table");add(table,"caption","sr-only",issues?"Known issue evidence":"Update evidence");const head=add(table,"thead"),tr=add(head,"tr"),body=add(table,"tbody");
  const cols=[["title",issues?"Issue / details":"Update / details"],["product","Product / version"],["status",issues?"Microsoft status":"KB / build"],["released_at",issues?"Last updated":"Release date"]];
  let sortKey="",asc=true,more=null;
  function draw(){
@@ -215,7 +216,7 @@ function renderEvidenceTable(parent,rows,issues=false,baseline=isBaseline(state.
   if(sortKey)ordered.sort((a,b)=>{let v=r=>sortKey==="status"&&!issues?txt(r.kb)+" "+txt(r.build):sortKey==="released_at"&&issues?txt(r.updated_at):txt(r[sortKey]);return (asc?1:-1)*v(a).localeCompare(v(b),undefined,{numeric:true});});
   const sources=sourceMap();
   for(const r of ordered.slice(0,limit)){
-   const row=add(body,"tr"),name=add(row,"td"),d=add(name,"details","detail-panel evidence-row-detail");const title=add(d,"summary","",txt(r.title)||"Untitled record");
+   const row=add(body,"tr"),name=add(row,"th"),d=add(name,"details","detail-panel evidence-row-detail");name.scope="row";name.setAttribute("aria-label",txt(r.title)||"Untitled record");const title=add(d,"summary","",txt(r.title)||"Untitled record");
    add(title,"small","",txt(r.category)||"Category not reported");renderRecord(d,r,baseline);
    if(!baseline&&isChanged(r))pill(name,r.change==="new"?"New observation":"Revised","info");
    if(sources.get(r.source_id)?.status!=="ok")pill(name,"Source not verified this run","caution");
@@ -227,7 +228,7 @@ function renderEvidenceTable(parent,rows,issues=false,baseline=isBaseline(state.
   if(more){more.hidden=limit>=rows.length;more.textContent="Show more ("+Math.max(0,rows.length-limit)+" remaining)";}
  }
  for(const [key,label] of cols){const th=add(tr,"th");th.scope="col";const b=add(th,"button","table-sort",label+" ↕");b.type="button";b.addEventListener("click",()=>{asc=sortKey!==key||!asc;sortKey=key;for(const c of tr.children){c.removeAttribute("aria-sort");c.firstChild.textContent=c.firstChild.dataset.label+" ↕";}th.setAttribute("aria-sort",asc?"ascending":"descending");b.textContent=label+(asc?" ↑":" ↓");draw();});b.dataset.label=label;}
- if(rows.length>limit){more=add(parent,"button","button","Show more");more.type="button";more.addEventListener("click",()=>{limit+=30;draw();});}
+ if(rows.length>limit){more=add(parent,"button","button","Show more");more.type="button";more.addEventListener("click",()=>{const previousLimit=limit;limit+=30;draw();const row=body.children[previousLimit];focusLocation(row?.querySelector("summary")||body.lastElementChild);notify(Math.min(limit,rows.length)+" of "+rows.length+" records shown.");});}
  draw();
 }
 function filterControl(form,key,label,values,chosen,change){
@@ -243,7 +244,7 @@ function renderTracker(view){
  for(const [key,label] of [["product","Products"],["version","Versions / channels"],["category","Categories"],["status","Statuses"],["change","Changes"]]){
    const values=[...new Set(all.map(r=>txt(r[key])).filter(Boolean))].sort();filterControl(form,key,label,values,f[key],v=>update(key,v));
  }
- const reset=add(form,"button","button","Clear filters");reset.type="button";reset.addEventListener("click",()=>{state.filters[view]={q:"",product:"",category:"",status:"",change:""};state.limits[view]=30;renderTracker(view);});
+ const reset=add(form,"button","button","Clear filters");reset.type="button";reset.addEventListener("click",()=>{state.filters[view]={q:"",product:"",category:"",status:"",change:""};state.limits[view]=30;renderTracker(view);$(view+"-filter").querySelector("input")?.focus();});
  const status=add(parent,"p","filter-status");status.setAttribute("aria-live","polite");
  function renderList(){
   const l=clear(view+"-list");if(!state.snapshot){status.textContent="No snapshot loaded.";empty(l,"Waiting for first snapshot","Records will be available after collection; no conclusion is drawn from missing data.");return;}
@@ -262,7 +263,7 @@ function renderArchive(){
  select.disabled=false;const months=[...new Set(archive.map(x=>x.date.slice(0,7)))];if(!months.includes(state.month))state.month=months[0];
  months.forEach(m=>{const o=add(select,"option","",monthName(m));o.value=m;});select.value=state.month;
  for(const d of archive.filter(x=>x.date.startsWith(state.month))){
-  const row=add(list,"div","archive-row"),heading=add(row,"div");add(heading,"strong","",dateOnly(d.date));add(heading,"small","","Collected "+time(d.generated_at));add(row,"span","muted",d.changes===null?"Change count not listed":d.changes+" recorded "+(d.changes===1?"change":"changes"));const b=add(row,"button","button","Open snapshot");b.type="button";b.addEventListener("click",()=>loadArchive(d.date,b));
+  const row=add(list,"div","archive-row"),heading=add(row,"div");add(heading,"strong","",dateOnly(d.date));add(heading,"small","","Collected "+time(d.generated_at));add(row,"span","muted",d.changes===null?"Change count not listed":d.changes+" recorded "+(d.changes===1?"change":"changes"));const b=add(row,"button","button","Open snapshot");b.type="button";b.setAttribute("aria-label","Open snapshot for "+dateOnly(d.date));b.addEventListener("click",()=>loadArchive(d.date,b));
  }
  renderMatrix(state.month);renderOverviewTimeline($("archive-timeline"),state.month);
 }
@@ -271,8 +272,8 @@ function renderMatrix(month){
  const rs=records(state.latest).filter(r=>/windows 11/i.test(txt(r.product))&&!isIssue(r)&&(/^\d{4}-\d{2}/.test(txt(r.released_at)))&&txt(r.released_at).startsWith(month)&&/update|hotpatch|out-of-band/i.test(txt(r.category))).sort((a,b)=>txt(a.version).localeCompare(txt(b.version))||txt(b.released_at).localeCompare(txt(a.released_at)));
  add(target,"p","matrix-status",monthName(month)+" · "+rs.length+" collected Windows release records. Source coverage may be incomplete.");
  if(!rs.length){empty(target,"No dated Windows release records","A missing entry does not establish that a release was absent.");return;}
- const wrap=add(target,"div","matrix-wrap");wrap.tabIndex=0;wrap.setAttribute("role","region");wrap.setAttribute("aria-label","Scrollable Windows servicing release matrix");const table=add(wrap,"table","matrix-table"),thead=add(table,"thead"),tr=add(thead,"tr");["Version","Release date","Update type / path","KB / build","Restart","Reference"].forEach(t=>{const th=add(tr,"th","",t);th.scope="col"});const body=add(table,"tbody");
- rs.forEach(r=>{const row=add(body,"tr");add(row,"td","",txt(r.version)||"Not reported");add(row,"td","",dateOnly(txt(r.released_at).slice(0,10)));const type=add(row,"td","",txt(r.update_type)||txt(r.category));if(txt(r.servicing_path))add(type,"small","",r.servicing_path);const kb=add(row,"td","",txt(r.kb)||"Not reported");if(txt(r.build))add(kb,"small","",r.build);add(row,"td","",txt(r.restart)||"Not reported");link(add(row,"td"),"Microsoft ↗",r.url)});
+ const wrap=add(target,"div","matrix-wrap");wrap.tabIndex=0;wrap.setAttribute("role","region");wrap.setAttribute("aria-label","Scrollable Windows servicing release matrix");const table=add(wrap,"table","matrix-table");add(table,"caption","sr-only","Windows servicing release matrix");const thead=add(table,"thead"),tr=add(thead,"tr");["Version","Release date","Update type / path","KB / build","Restart","Reference"].forEach(t=>{const th=add(tr,"th","",t);th.scope="col"});const body=add(table,"tbody");
+ rs.forEach(r=>{const row=add(body,"tr");const version=add(row,"th","",txt(r.version)||"Not reported");version.scope="row";add(row,"td","",dateOnly(txt(r.released_at).slice(0,10)));const type=add(row,"td","",txt(r.update_type)||txt(r.category));if(txt(r.servicing_path))add(type,"small","",r.servicing_path);const kb=add(row,"td","",txt(r.kb)||"Not reported");if(txt(r.build))add(kb,"small","",r.build);add(row,"td","",txt(r.restart)||"Not reported");link(add(row,"td"),"Microsoft ↗",r.url)});
 }
 async function loadArchive(date,button){
  if(!validDate(date)||!state.archive.some(x=>x.date===date))return;
@@ -297,7 +298,7 @@ window.addEventListener("hashchange",route);
 function setupTheme(){
  const btn=$("theme-toggle");if(!btn)return;
  let theme="light";try{theme=localStorage.getItem("patch-intelligence-theme")==="dark"?"dark":"light";}catch{}
- function apply(){document.documentElement.dataset.theme=theme;btn.textContent=theme==="dark"?"☀ Light mode":"☾ Dark mode";btn.setAttribute("aria-pressed",String(theme==="dark"));}
+ function apply(){document.documentElement.dataset.theme=theme;btn.textContent="Dark mode";btn.setAttribute("aria-pressed",String(theme==="dark"));}
  btn.addEventListener("click",()=>{theme=theme==="dark"?"light":"dark";try{localStorage.setItem("patch-intelligence-theme",theme)}catch{}apply();});apply();
 }
 function renderMeeting(){
