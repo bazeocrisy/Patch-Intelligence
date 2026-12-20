@@ -7,7 +7,7 @@ const PI_LEARN_TABS = [
  ["assess","Knowledge checks"],["notebook","Study notebook"],["ask","Ask AI"]
 ];
 let piLearningTab="lesson",piLearningRecordId="",piLearningFilter="",piLearningGlossaryQuery="",piLearningGlossaryProduct="",piLearningCaseId="",piLearningEditor=null,piLearningDraft="",piLearningActiveRoot=null;
-let piLearningData=null,piLearningStorageIssue=false;
+let piLearningData=null,piLearningStorageIssue=false,piLearningStorageConflict=false,piLearningLastStored;
 let piLearningCompareIds=["",""],piLearningCompareSearch=["",""];
 function piLearnPlain(value,max=5000){return typeof value==="string"?value.slice(0,max):"";}
 function piLearnArray(v){return Array.isArray(v)?v:[];}
@@ -45,14 +45,26 @@ function piLearnSafeProgress(v,kind){
 }
 function piLearningStore(){
  if(piLearningData)return piLearningData;
- let raw=null;try{const saved=localStorage.getItem(PI_LEARN_KEY);if(saved&&saved.length<3000000)raw=JSON.parse(saved);}catch(e){piLearningStorageIssue=true;}
+ let raw=null;try{const saved=localStorage.getItem(PI_LEARN_KEY);piLearningLastStored=saved;if(saved&&saved.length<3000000)raw=JSON.parse(saved);}catch(e){piLearningStorageIssue=true;}
  if(!piLearnObj(raw)||raw.version!==1)raw={};
  piLearningData={version:1,notes:piLearnSafeNotes(raw.notes),concepts:piLearnSafeProgress(raw.concepts,"concepts"),cases:piLearnSafeProgress(raw.cases,"cases"),assessments:piLearnSafeProgress(raw.assessments,"assessments")};
  return piLearningData;
 }
+function piLearnStorageWarning(){
+ const root=piLearningActiveRoot;if(!root)return;
+ let warning=root.querySelector(".pi-learn-storage-warning");
+ if(!warning){warning=add(root,"div","warning pi-learn-storage-warning");warning.setAttribute("role","alert");root.prepend(warning);}
+ warning.textContent=piLearningStorageConflict?"Study data changed in another tab. To protect that newer data, changes in this tab are session-only and will not be saved. Export notebook notes now, then reload before continuing. Study progress changed in this tab may need to be repeated.":"Local browser storage is unavailable or could not be read. Export notebook notes before leaving; progress may not persist.";
+}
 function piLearningSave(){
- try{localStorage.setItem(PI_LEARN_KEY,JSON.stringify(piLearningStore()));return true;}
- catch(e){piLearningStorageIssue=true;return false;}
+ const data=piLearningStore();
+ try{
+  if(piLearningLastStored===undefined)throw Error("Storage baseline unavailable");
+  if(piLearningStorageConflict||localStorage.getItem(PI_LEARN_KEY)!==piLearningLastStored){
+   piLearningStorageIssue=true;piLearningStorageConflict=true;piLearnStorageWarning();return false;
+  }
+  const next=JSON.stringify(data);localStorage.setItem(PI_LEARN_KEY,next);piLearningLastStored=next;return true;
+ }catch(e){piLearningStorageIssue=true;piLearnStorageWarning();return false;}
 }
 function piLearnContent(){return typeof PI_LEARNING_CONTENT==="object"&&PI_LEARNING_CONTENT?PI_LEARNING_CONTENT:{concepts:[],cases:[]};}
 function piLearnButton(parent,label,action,cls="button"){const b=add(parent,"button",cls,label);b.type="button";b.addEventListener("click",action);return b;}
@@ -317,7 +329,7 @@ function piLearnNotebook(root){
   const idx=storage.notes.findIndex(n=>n.id===draft.id);
   if(idx<0&&storage.notes.length>=200){status.hidden=false;status.textContent="Notebook limit reached (200 notes). Export a backup and remove a note.";return;}
   const n={id:idx<0?piLearnId():draft.id,title:t,body:b,updated:piLearnTime(),recordId:draft.recordId||""};
-  if(idx>=0)storage.notes[idx]=n;else storage.notes.unshift(n);piLearningEditor=null;const saved=piLearningSave();piRenderLearning(piLearningActiveRoot);const live=piLearningActiveRoot?.querySelector(".pi-learn-notebook-status");if(live)live.textContent=saved?"Note saved in this browser.":"Saved for this session only; export a backup because browser storage is unavailable.";
+  if(idx>=0)storage.notes[idx]=n;else storage.notes.unshift(n);piLearningEditor=null;const saved=piLearningSave();piRenderLearning(piLearningActiveRoot);const live=piLearningActiveRoot?.querySelector(".pi-learn-notebook-status");if(live)live.textContent=saved?"Note saved in this browser.":"Saved for this session only; export a backup before reloading.";
  });
  const utility=add(p,"div","pi-learn-actions pi-learn-notebook-tools");
  piLearnButton(utility,"Export notebook JSON",()=>piLearnDownload({version:1,format:"patch-intelligence-notes",notes:storage.notes},"patch-intelligence-notes.json"));
@@ -326,7 +338,7 @@ function piLearnNotebook(root){
  file.addEventListener("change",async()=>{
   const f=file.files?.[0];if(!f)return;if(f.size>2500000){result.textContent="Import exceeds the notebook size limit.";return;}
   try{const obj=JSON.parse(await f.text());if(!piLearnObj(obj)||obj.version!==1||obj.format!=="patch-intelligence-notes"||!Array.isArray(obj.notes))throw Error("Unsupported note format");
-   const cleaned=piLearnSafeNotes(obj.notes);if(!cleaned.length&&obj.notes.length)throw Error("No valid notes in file");const have=new Set(storage.notes.map(n=>n.id));const fresh=cleaned.filter(n=>!have.has(n.id));let allowed=Math.max(0,200-storage.notes.length);const added=fresh.slice(0,allowed);storage.notes.push(...added);const saved=piLearningSave();piRenderLearning(piLearningActiveRoot);const live=piLearningActiveRoot?.querySelector(".pi-learn-notebook-status");if(live)live.textContent="Imported "+added.length+" note(s); existing notes kept. "+(fresh.length>added.length?"Some notes exceeded capacity. ":"")+(saved?"":"Browser storage unavailable; export before leaving.");
+   const cleaned=piLearnSafeNotes(obj.notes);if(!cleaned.length&&obj.notes.length)throw Error("No valid notes in file");const have=new Set(storage.notes.map(n=>n.id));const fresh=cleaned.filter(n=>!have.has(n.id));let allowed=Math.max(0,200-storage.notes.length);const added=fresh.slice(0,allowed);storage.notes.push(...added);const saved=piLearningSave();piRenderLearning(piLearningActiveRoot);const live=piLearningActiveRoot?.querySelector(".pi-learn-notebook-status");if(live)live.textContent="Imported "+added.length+" note(s); existing notes kept. "+(fresh.length>added.length?"Some notes exceeded capacity. ":"")+(saved?"":"Not persisted; export before leaving.");
   }catch(e){result.textContent="Import failed. Use a valid Patch Intelligence notebook JSON backup.";}finally{file.value="";}
  });
  add(p,"h3","pi-learn-notes-title","My notes ("+storage.notes.length+")");const list=add(p,"div","pi-learn-notes");
@@ -367,7 +379,7 @@ function piRenderLearning(root){
  if(!root)return;piLearningActiveRoot=root;clear(root);const storage=piLearningStore();
  const intro=add(root,"div","pi-learn-intro");add(intro,"p","eyebrow","ENTERPRISE INTELLIGENCE · PERSONAL LEARNING");add(intro,"h2","","Learn from today’s Microsoft servicing evidence");add(intro,"p","","Read → understand → apply → assess. All exercises are independent practice; no employer environment is connected.");
  const stats=add(root,"div","pi-learn-progress");for(const [key,label] of [["concepts","Concepts studied"],["cases","Cases attempted"],["assessments","Checks completed"],["notes","Study notes"]]){const box=add(stats,"div","stat pi-learn-stat");add(box,"p","",label);const value=add(box,"strong","","—");value.dataset.studyCount=key;}
- piLearnUpdateProgress();if(piLearningStorageIssue)add(root,"div","warning","Local browser storage is unavailable or could not be read. Export notebook notes before leaving; progress may not persist.");
+ piLearnUpdateProgress();if(piLearningStorageIssue)piLearnStorageWarning();
  const nav=add(root,"div","pi-learn-nav");nav.setAttribute("role","group");nav.setAttribute("aria-label","Learning center sections");
  for(const [tab,label] of PI_LEARN_TABS){const b=piLearnButton(nav,label,()=>piLearningOpen(tab),"button pi-learn-tab"+(piLearningTab===tab?" active":""));b.setAttribute("aria-pressed",String(piLearningTab===tab));}
  const content=add(root,"div","pi-learn-content");piLearnHeading(content,piLearningTab);
