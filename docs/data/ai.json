@@ -1,74 +1,26 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-19T23:12:29.059Z",
-  "snapshot_generated_at": "2026-12-19T23:11:22Z",
-  "status": "ok",
-  "summary": "All 24 Microsoft public-source checks succeeded; 800 records are retained. No reportable day-over-day changes are recorded because this is still the first archived Eastern date. Use today's data as a study baseline rather than a list of overnight releases. Windows standard and Hotpatch servicing remain separate, Office channels and perpetual editions need their own build histories, and .NET Framework packages are distinct from modern .NET runtime/SDK releases.",
+  "generated_at": "2026-12-26T22:43:38.353Z",
+  "snapshot_generated_at": "2026-12-26T17:37:56Z",
+  "status": "partial",
+  "summary": "December 26 collection recovered 23 of 24 Microsoft source checks and retains 824 records, compared with 823 on December 25. The only recorded day-over-day change is a Defender security intelligence observation. Office Current Channel fixed-issue notes could not be parsed; this is incomplete coverage rather than an all-clear.",
   "bullets": [
     {
-      "text": "Windows standard servicing: the captured December 11 OOB KB5143899 appears for 24H2 (26100.10253), 25H2 (26200.10253) and 26H2 (26300.10253). Check the exact version and KB rather than treating build revisions as interchangeable.",
+      "text": "Defender: the collected snapshot observed security intelligence version 1.467.186.0 on December 26. Verify the live definition version on Microsoft's download page before relying on the snapshot; definitions may advance multiple times per day. This is an observed release, not proof of endpoint installation.",
       "record_ids": [
-        "win-release:34379862037aae95a01255ca",
-        "win-release:88606f4bf35c24350b11db1d",
-        "win-release:b40bbdef64048cd3bc7aeece"
+        "defender:ec3b119284b484546ee6970a"
       ]
     },
     {
-      "text": "Hotpatch: December 14 OOB KB5144098 is recorded separately with 26100.10191, 26200.10191 and 26300.10191. The date/build alone does not establish applicability or a reboot requirement; consult its KB.",
+      "text": "Microsoft 365 Apps Current Channel: Microsoft's build history independently lists Version 2612, Build 20729.20116, released December 24. The separate fixed-issue notes source failed today; consult the linked release notes for exact fixes. Do not infer applicability to other channels or perpetual Office editions.",
       "record_ids": [
-        "win-hotpatch-support:70f4575e134fcfd75641307d",
-        "win-hotpatch-support:794f75daf300c13e39d7ce01",
-        "win-hotpatch-support:98c335d41639eddff5702aaf"
-      ]
-    },
-    {
-      "text": "Release health: the 24H2 December 8 security update issue involving 0x800f081f is marked Mitigated, while incorrect Task Manager CPU speed is marked Confirmed. These are published statuses, not device-level outcomes.",
-      "record_ids": [
-        "win-24h2:d133f16011353e92c2e6c43f",
-        "win-24h2:53bd5742b7b57917d98b4301"
-      ]
-    },
-    {
-      "text": "Microsoft 365 Apps: December 15 Current and Monthly Enterprise release histories list version 2611 build 20625.20232. Office 2024 Retail separately lists build 20625.20254 on December 18; Office LTSC 2024 lists 17932.21216 on December 8. Compare the specific channel or edition, not just a matching build.",
-      "record_ids": [
-        "office-history:362de7585b079b22b481d88f",
-        "office-history:7cd82e5b2327632db1540398",
-        "office-2024:ff6ce563384be16473c567fa",
-        "office-2024:7546ad99d62ba9852dd8c950"
-      ]
-    },
-    {
-      "text": ".NET Framework: December 8 Catalog records for Framework 3.5 and 4.8.1 list KB5137282 for 24H2 and 25H2 and KB5137299 for 26H2, with x64 and arm64 packages and matching Support articles. Verify component applicability and restart guidance in the exact KB.",
-      "record_ids": [
-        "framework-24h2:28bd45f32b188085846b27fa",
-        "framework-25h2:2dc3663cd82023a3bac9b825",
-        "framework-26h2:690efa1ca4285fe94eaee757"
-      ]
-    },
-    {
-      "text": "Modern .NET: Microsoft's release metadata lists December 8 runtime 10.0.16 (SDK 10.0.405) and runtime 11.0.1 (SDK 11.0.101), both flagged as security releases. Do not use these runtime numbers as evidence of Framework or Windows servicing.",
-      "record_ids": [
-        "dotnet:35cc0ae00c02e612d2a4f910",
-        "dotnet:329ee4432569f7aefc009353"
-      ]
-    },
-    {
-      "text": "Defender: the newest collected public intelligence observation is version 1.467.80.0, dated December 19. The source provides no timezone for its displayed release time. This does not establish the definitions installed on a device.",
-      "record_ids": [
-        "defender:0e9f1225d501a525d567e51f"
-      ]
-    },
-    {
-      "text": "Intune public release notes list tenant-wide eSIM profile status reporting through Microsoft Graph beta for the week of December 14. The notice does not establish when the capability reaches any individual tenant.",
-      "record_ids": [
-        "intune:fb225e8f6df4f3bfeb86177e"
+        "office-history:01eb094542a2f77889efe94c"
       ]
     }
   ],
   "caveats": [
-    "Only one distinct daily archive exists; zero day-over-day changes is not proof that Microsoft published nothing today.",
-    "No tenant telemetry, device installation or deployment approval is represented.",
-    "Read matched Microsoft KB guidance for restart and applicability; historical imports and Catalog-only modification dates are not new confirmed releases.",
-    "MSRC indexes cover current and prior months; expanded individual details are prioritized, not exhaustive."
+    "The Office Current Channel fixed-issues source last succeeded December 23; retained records may be historical.",
+    "No other changes were flagged in the compared snapshot; incomplete source coverage prevents a comprehensive no-change conclusion.",
+    "Collection reflects a point in time, not live deployment, installed patch levels, or tenant-specific applicability."
   ]
 }
