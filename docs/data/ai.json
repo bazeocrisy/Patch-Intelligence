@@ -1,26 +1,28 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T22:43:38.353Z",
-  "snapshot_generated_at": "2026-12-26T17:37:56Z",
-  "status": "partial",
-  "summary": "December 26 collection recovered 23 of 24 Microsoft source checks and retains 824 records, compared with 823 on December 25. The only recorded day-over-day change is a Defender security intelligence observation. Office Current Channel fixed-issue notes could not be parsed; this is incomplete coverage rather than an all-clear.",
+  "generated_at": "2026-12-26T22:45:24.629Z",
+  "snapshot_generated_at": "2026-12-26T22:44:51Z",
+  "status": "ok",
+  "summary": "December 26: all 24 configured Microsoft public-source checks succeeded. The snapshot retains 826 records, with three new observations compared with December 25: two Defender security intelligence observations from December 26 and a previously missed Office Current Channel fix published December 24. The Office source recovered; the older release is not an overnight release.",
   "bullets": [
     {
-      "text": "Defender: the collected snapshot observed security intelligence version 1.467.186.0 on December 26. Verify the live definition version on Microsoft's download page before relying on the snapshot; definitions may advance multiple times per day. This is an observed release, not proof of endpoint installation.",
+      "text": "Defender: the collector observed versions 1.467.186.0 and 1.467.189.0 on December 26. The latter was the current observation during the most recent collection. Consult Microsoft's live definition page for any subsequent updates; these observations do not establish installation or compliance on devices.",
       "record_ids": [
-        "defender:ec3b119284b484546ee6970a"
+        "defender:ec3b119284b484546ee6970a",
+        "defender:c962f0e6a9adcef023ac9e15"
       ]
     },
     {
-      "text": "Microsoft 365 Apps Current Channel: Microsoft's build history independently lists Version 2612, Build 20729.20116, released December 24. The separate fixed-issue notes source failed today; consult the linked release notes for exact fixes. Do not infer applicability to other channels or perpetual Office editions.",
+      "text": "Microsoft 365 Apps Current Channel: Version 2612, Build 20729.20116, was released December 24. PowerPoint release notes describe a correction to inconsistent behavior when closing multiple presentations from the taskbar. The repaired collector recovered this historical release note today; do not infer the fix applies to LTSC, retail Office, or other update channels.",
       "record_ids": [
-        "office-history:01eb094542a2f77889efe94c"
+        "office-history:01eb094542a2f77889efe94c",
+        "office-fixes-current:8f9f090466e02a50fa50b07a"
       ]
     }
   ],
   "caveats": [
-    "The Office Current Channel fixed-issues source last succeeded December 23; retained records may be historical.",
-    "No other changes were flagged in the compared snapshot; incomplete source coverage prevents a comprehensive no-change conclusion.",
-    "Collection reflects a point in time, not live deployment, installed patch levels, or tenant-specific applicability."
+    "The configured sources do not cover every Microsoft product or every possible issue. No other changes were flagged within the collector's retained scope.",
+    "Collection is point-in-time; neither a release nor a successful source check establishes tenant applicability, installation, or compliance.",
+    "The latest observed Defender version may change between daily collections."
   ]
 }
