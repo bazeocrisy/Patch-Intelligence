@@ -17,6 +17,7 @@ CHANNELS = {
     'office-fixes-semiannual': 'Semi-Annual Enterprise Channel',
 }
 VERSION_BUILD = re.compile(r'^Version\s+(\d{4})\s*\(Build\s+(\d+\.\d+)\)$', re.I)
+CHANNEL_VERSION_BUILD = re.compile(r'^Version\s+(\d{4})\s*\(Build\s+(\d+\.\d+)\)(?:\s*\((Rolled back)\))?$', re.I)
 FIX = re.compile(r'^(?:we\s+(?:have\s+)?)?(?:fixed|resolved|addressed|corrected)\b', re.I)
 
 
@@ -164,15 +165,18 @@ def parse_channel_fixes(s, base, markup, now):
             if not C.recent(date.isoformat(), now, 100):
                 break
             section = {'version': version, 'date': date.isoformat(), 'label': label,
-                       'anchor': n.get('id'), 'build': '', 'app': '', 'mode': 'unlabelled'}
+                       'anchor': n.get('id'), 'build': '', 'app': '', 'mode': 'unlabelled', 'rolled_back': False}
             continue
         if not section:
             continue
         if n.tag == 'p' and not section['build']:
-            vb = VERSION_BUILD.fullmatch(value)
+            vb = CHANNEL_VERSION_BUILD.fullmatch(value)
             if vb:
                 C.require(vb.group(1) == section['version'], f'{channel} release heading/build version match')
                 section['build'] = vb.group(2)
+                # A rolled-back build validates the source shape but does not
+                # substantiate currently available fixes.
+                section['rolled_back'] = bool(vb.group(3))
                 checked += 1
             continue
         if n.tag in {'h3', 'h4'}:
@@ -183,7 +187,7 @@ def parse_channel_fixes(s, base, markup, now):
             else:
                 section['app'] = value
             continue
-        if n.tag != 'li' or not section['build'] or section['mode'] == 'other' or not FIX.match(value):
+        if n.tag != 'li' or not section['build'] or section['rolled_back'] or section['mode'] == 'other' or not FIX.match(value):
             continue
         date, version, build = section['date'], section['version'], section['build']
         app = section['app'] or 'Application not specified'
