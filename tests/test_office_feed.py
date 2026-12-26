@@ -125,6 +125,17 @@ class OfficeFeedTests(unittest.TestCase):
         self.assertEqual({r['channel'] for r in rs},{'Monthly Enterprise Channel'})
         self.assertEqual({r['released_at'] for r in rs},{'2026-12-18'})
 
+    def test_rolled_back_current_channel_does_not_block_valid_releases(self):
+        body='<h3>Resolved issues</h3><h3>PowerPoint</h3><ul><li>Fixed a synthetic issue.</li></ul>'
+        rolled=section('December 21','2611','20625.20262',body,'rollback').replace('</em>', ' (Rolled back)</em>')
+        current=section('December 24','2612','20729.20116',body,'current')
+        fixture=notes(current+rolled,meta='2026-12-24')
+        records=self.parse_notes(fixture,now=dt.date(2026,12,26))
+        self.assertEqual([r['build'] for r in records],['20729.20116'])
+        self.assertEqual(self.parse_notes(notes(rolled,meta='2026-12-24'),now=dt.date(2026,12,26)),[])
+        with self.assertRaises(ValueError):
+            self.parse_notes(notes(current+rolled.replace('Rolled back','Unknown status'),meta='2026-12-24'),now=dt.date(2026,12,26))
+
     def test_empty_stale_invalid_msdate_version_build_fail_closed(self):
         for text in ['<main>Sign in</main>',notes(section('December 18'),meta='2026-12-20'),notes(section('June 18'),meta='2026-06-19'),notes(section('December 18').replace('Build 20625.20000','Unknown')),notes(section('December 18').replace('<em>Version 2611','<em>Version 2610'))]:
             with self.subTest(text=text[:100]),self.assertRaises(ValueError):self.parse_notes(text)
