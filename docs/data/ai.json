@@ -1,28 +1,21 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-26T22:45:24.629Z",
-  "snapshot_generated_at": "2026-12-26T22:44:51Z",
+  "generated_at": "2026-12-27T21:03:24.374Z",
+  "snapshot_generated_at": "2026-12-27T17:29:13Z",
   "status": "ok",
-  "summary": "December 26: all 24 configured Microsoft public-source checks succeeded. The snapshot retains 826 records, with three new observations compared with December 25: two Defender security intelligence observations from December 26 and a previously missed Office Current Channel fix published December 24. The Office source recovered; the older release is not an overnight release.",
+  "summary": "December 27: all 24 configured Microsoft public-source checks succeeded. Comparing 827 retained records with the December 26 snapshot (826 records) reveals one new record: Defender security intelligence. No new or revised records were observed for Windows 11 24H2, 25H2 or 26H2 (standard cumulative updates, Hotpatch and tracked release-health issues), Office releases and tracked known issues, .NET or .NET Framework, MSRC advisories, or Intune service notes within the configured scope. This is a day-over-day comparison, not a declaration that existing issues are resolved.",
   "bullets": [
     {
-      "text": "Defender: the collector observed versions 1.467.186.0 and 1.467.189.0 on December 26. The latter was the current observation during the most recent collection. Consult Microsoft's live definition page for any subsequent updates; these observations do not establish installation or compliance on devices.",
+      "text": "Defender Antivirus security intelligence (KB2267602): the December 27 collection observed version 1.467.201.0, up from the December 26 collection's 1.467.189.0. Both observations report engine 1.1.26110.10 and platform 4.18.26110.10. Microsoft's security intelligence changelog lists both definition versions, and Microsoft Learn identifies KB2267602 as the Defender Antivirus intelligence update family. Treat this as a signature refresh rather than a new Windows cumulative or Hotpatch release. Check definition freshness on applicable Defender Antivirus devices and consult the live Microsoft definition page because newer revisions may already be available. A restart requirement for this exact definition was not independently established.",
       "record_ids": [
-        "defender:ec3b119284b484546ee6970a",
+        "defender:bb67d098dc3eeab347b3748d",
         "defender:c962f0e6a9adcef023ac9e15"
-      ]
-    },
-    {
-      "text": "Microsoft 365 Apps Current Channel: Version 2612, Build 20729.20116, was released December 24. PowerPoint release notes describe a correction to inconsistent behavior when closing multiple presentations from the taskbar. The repaired collector recovered this historical release note today; do not infer the fix applies to LTSC, retail Office, or other update channels.",
-      "record_ids": [
-        "office-history:01eb094542a2f77889efe94c",
-        "office-fixes-current:8f9f090466e02a50fa50b07a"
       ]
     }
   ],
   "caveats": [
-    "The configured sources do not cover every Microsoft product or every possible issue. No other changes were flagged within the collector's retained scope.",
-    "Collection is point-in-time; neither a release nor a successful source check establishes tenant applicability, installation, or compliance.",
-    "The latest observed Defender version may change between daily collections."
+    "Point-in-time collection covers the configured Microsoft sources, not every product, issue or security intelligence revision. No newly observed changes does not mean no outstanding risks.",
+    "Microsoft's snapshot reported the definition release date as December 27; the exact historical release time and timezone were not independently verified. The live changelog corroborates the version, not the snapshot's exact release timestamp.",
+    "Public release information does not demonstrate device applicability, installation, restart state or compliance. Evaluate Windows servicing tracks, Office channels and .NET packages separately."
   ]
 }
