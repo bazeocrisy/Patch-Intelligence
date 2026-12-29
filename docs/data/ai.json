@@ -1,21 +1,41 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-27T21:03:24.374Z",
-  "snapshot_generated_at": "2026-12-27T17:29:13Z",
+  "generated_at": "2026-12-29T20:57:38.683Z",
+  "snapshot_generated_at": "2026-12-29T19:01:49Z",
   "status": "ok",
-  "summary": "December 27: all 24 configured Microsoft public-source checks succeeded. Comparing 827 retained records with the December 26 snapshot (826 records) reveals one new record: Defender security intelligence. No new or revised records were observed for Windows 11 24H2, 25H2 or 26H2 (standard cumulative updates, Hotpatch and tracked release-health issues), Office releases and tracked known issues, .NET or .NET Framework, MSRC advisories, or Intune service notes within the configured scope. This is a day-over-day comparison, not a declaration that existing issues are resolved.",
+  "summary": "December 29: all 24 configured Microsoft public-source checks passed. Compared with December 28 (828 records), today's 830-record snapshot has two newly retained records and seven revised MSRC index records. One new detail is a historical November CVE with an informational revision today; the other is a Defender signature update. The November and December Important-severity Windows 11 indexes for 24H2, 25H2 and 26H2, and November's Office Important index, show revised timestamps/fingerprints but identical CVE membership. These changes do not demonstrate new patches or newly affected devices. No new or revised standard or Hotpatch Windows release, tracked Windows/Office known issue, Office release, .NET/.NET Framework package or Intune service note was observed within the configured scope.",
   "bullets": [
     {
-      "text": "Defender Antivirus security intelligence (KB2267602): the December 27 collection observed version 1.467.201.0, up from the December 26 collection's 1.467.189.0. Both observations report engine 1.1.26110.10 and platform 4.18.26110.10. Microsoft's security intelligence changelog lists both definition versions, and Microsoft Learn identifies KB2267602 as the Defender Antivirus intelligence update family. Treat this as a signature refresh rather than a new Windows cumulative or Hotpatch release. Check definition freshness on applicable Defender Antivirus devices and consult the live Microsoft definition page because newer revisions may already be available. A restart requirement for this exact definition was not independently established.",
+      "text": "MSRC revised CVE-2026-119856 (Win32k information disclosure, Important) on December 29. Originally published November 10, revision 1.1 on November 13 added Office products; today's revision 1.2 changes an acknowledgement only. The new detail record is not a newly disclosed vulnerability. Microsoft's advisory confirms Office for Android build 16.0.20625.20014 as the listed historical security update. Microsoft recorded no public disclosure or observed exploitation and assessed exploitation as less likely at original publication. Review the product-specific security update table for supported Office deployments; the Android restart requirement is not stated.",
       "record_ids": [
-        "defender:bb67d098dc3eeab347b3748d",
-        "defender:c962f0e6a9adcef023ac9e15"
+        "msrc:ede9c410838ee22337077cf4",
+        "msrc:040993a0b209abafe81ce39e"
+      ]
+    },
+    {
+      "text": "Windows servicing context for that same November 10 CVE: Microsoft lists standard KB5132061 (24H2/25H2/26H2 builds 26100.9974/26200.9974/26300.9974) and Hotpatch KB5132043 (26100.9911/26200.9911/26300.9911) in the advisory and release notes. These are historical November releases, not December 29 packages. The standard KB applies to 24H2 Enterprise/Education and 25H2/26H2 all editions per Support; Hotpatch has separate eligibility and baseline requirements. Assess applicable servicing track and restart requirements from the release notes; do not assume zero restarts for baseline installation, prerequisite changes or remediation of known issues.",
+      "record_ids": [
+        "msrc:ede9c410838ee22337077cf4",
+        "win-release:93b8462f1344bf7b1bed6ef3",
+        "win-release:372feb0319dfbb1d04007e69",
+        "win-release:4deac71b5032de128e5e36a0",
+        "win-release:728b270232d81ba1e2e220a9",
+        "win-release:5f14baaad9f7f98b2b96c00e",
+        "win-release:03271a1a4b052a991e9b793e"
+      ]
+    },
+    {
+      "text": "Defender Antivirus security intelligence KB2267602: the December 29 observation is 1.469.20.0 versus 1.469.11.0 on December 28. Both snapshots report engine 1.1.26110.12 and platform 4.18.26110.10. The live Microsoft definition page corroborates today's signature version, engine, platform and release date. This is a signature refresh, not a new engine/platform change relative to yesterday. Check current definition freshness on applicable Defender Antivirus endpoints; the exact update's restart requirement was not established.",
+      "record_ids": [
+        "defender:46f06e6be494b49a6a92544d",
+        "defender:40da037de56650343bd5df80"
       ]
     }
   ],
   "caveats": [
-    "Point-in-time collection covers the configured Microsoft sources, not every product, issue or security intelligence revision. No newly observed changes does not mean no outstanding risks.",
-    "Microsoft's snapshot reported the definition release date as December 27; the exact historical release time and timezone were not independently verified. The live changelog corroborates the version, not the snapshot's exact release timestamp.",
-    "Public release information does not demonstrate device applicability, installation, restart state or compliance. Evaluate Windows servicing tracks, Office channels and .NET packages separately."
+    "MSRC index revisions reflect changed metadata/fingerprints, not added or removed CVE IDs; they cannot establish which individual advisory fields changed or whether any new remediation is needed.",
+    "The configured sources and prioritized MSRC detail selection are not exhaustive. A historical detail first captured today is not a newly issued patch. The December 28 snapshot is the comparison baseline.",
+    "Definition releases can occur multiple times daily; the published release time has no specified timezone. Verify the live definition version before operational use.",
+    "Public evidence does not establish device applicability, installation, reboot state, exploitation within an environment, or compliance."
   ]
 }
