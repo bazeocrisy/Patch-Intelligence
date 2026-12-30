@@ -1,41 +1,27 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T20:57:38.683Z",
-  "snapshot_generated_at": "2026-12-29T19:01:49Z",
+  "generated_at": "2026-12-30T21:01:55.713Z",
+  "snapshot_generated_at": "2026-12-30T18:41:12Z",
   "status": "ok",
-  "summary": "December 29: all 24 configured Microsoft public-source checks passed. Compared with December 28 (828 records), today's 830-record snapshot has two newly retained records and seven revised MSRC index records. One new detail is a historical November CVE with an informational revision today; the other is a Defender signature update. The November and December Important-severity Windows 11 indexes for 24H2, 25H2 and 26H2, and November's Office Important index, show revised timestamps/fingerprints but identical CVE membership. These changes do not demonstrate new patches or newly affected devices. No new or revised standard or Hotpatch Windows release, tracked Windows/Office known issue, Office release, .NET/.NET Framework package or Intune service note was observed within the configured scope.",
+  "summary": "December 30: all 24 configured Microsoft public-source checks passed. The snapshot retains 832 records, compared with 830 on December 29. Two new observations merit attention: a classic Outlook Address Book issue affecting a specific attachment workflow, and a Defender security intelligence refresh. No other new or revised records were observed, including standard and Hotpatch Windows 11 24H2/25H2/26H2 releases, tracked Windows release-health issues, Office release histories, .NET and .NET Framework packages, MSRC advisories and Intune public service notes. This is limited to the monitored evidence, not an all-clear for deployment.",
   "bullets": [
     {
-      "text": "MSRC revised CVE-2026-119856 (Win32k information disclosure, Important) on December 29. Originally published November 10, revision 1.1 on November 13 added Office products; today's revision 1.2 changes an acknowledgement only. The new detail record is not a newly disclosed vulnerability. Microsoft's advisory confirms Office for Android build 16.0.20625.20014 as the listed historical security update. Microsoft recorded no public disclosure or observed exploitation and assessed exploitation as less likely at original publication. Review the product-specific security update table for supported Office deployments; the Android restart requirement is not stated.",
+      "text": "Classic Outlook for Microsoft 365: Microsoft Support's December 29 article is newly captured on December 30 and remains under investigation. Starting with Microsoft 365 Apps Version 2611, invoking File Explorer's Send to > Mail recipient workflow can cause an error when the user opens the Address Book via the To, Cc or Bcc buttons in the resulting message. Microsoft offers two workarounds: enter addresses directly, or save the message as a draft, close it, then reopen it and select recipients. Help desks should distinguish this specific workflow from a general mail or Address Book outage. No fixed build, KB, CVE, or device restart requirement is identified in the source; applicability to retail/LTSC Office, new Outlook, or specific channels is not established.",
       "record_ids": [
-        "msrc:ede9c410838ee22337077cf4",
-        "msrc:040993a0b209abafe81ce39e"
+        "office-outlook:d3f346471c50a69efea4defc"
       ]
     },
     {
-      "text": "Windows servicing context for that same November 10 CVE: Microsoft lists standard KB5132061 (24H2/25H2/26H2 builds 26100.9974/26200.9974/26300.9974) and Hotpatch KB5132043 (26100.9911/26200.9911/26300.9911) in the advisory and release notes. These are historical November releases, not December 29 packages. The standard KB applies to 24H2 Enterprise/Education and 25H2/26H2 all editions per Support; Hotpatch has separate eligibility and baseline requirements. Assess applicable servicing track and restart requirements from the release notes; do not assume zero restarts for baseline installation, prerequisite changes or remediation of known issues.",
+      "text": "Defender Antivirus security intelligence (KB2267602): the December 30 collection observed definition 1.469.44.0, versus 1.469.20.0 on December 29. The Microsoft changelog confirms both versions and today's release date. The snapshot reports unchanged engine 1.1.26110.12 and platform 4.18.26110.10; this is not evidence of a new engine or platform update since yesterday. Verify signature freshness on applicable Defender Antivirus endpoints and use the live Microsoft download page for the current revision. An exact restart requirement is not established.",
       "record_ids": [
-        "msrc:ede9c410838ee22337077cf4",
-        "win-release:93b8462f1344bf7b1bed6ef3",
-        "win-release:372feb0319dfbb1d04007e69",
-        "win-release:4deac71b5032de128e5e36a0",
-        "win-release:728b270232d81ba1e2e220a9",
-        "win-release:5f14baaad9f7f98b2b96c00e",
-        "win-release:03271a1a4b052a991e9b793e"
-      ]
-    },
-    {
-      "text": "Defender Antivirus security intelligence KB2267602: the December 29 observation is 1.469.20.0 versus 1.469.11.0 on December 28. Both snapshots report engine 1.1.26110.12 and platform 4.18.26110.10. The live Microsoft definition page corroborates today's signature version, engine, platform and release date. This is a signature refresh, not a new engine/platform change relative to yesterday. Check current definition freshness on applicable Defender Antivirus endpoints; the exact update's restart requirement was not established.",
-      "record_ids": [
-        "defender:46f06e6be494b49a6a92544d",
-        "defender:40da037de56650343bd5df80"
+        "defender:934931eada0cf5cf32bd3e79",
+        "defender:46f06e6be494b49a6a92544d"
       ]
     }
   ],
   "caveats": [
-    "MSRC index revisions reflect changed metadata/fingerprints, not added or removed CVE IDs; they cannot establish which individual advisory fields changed or whether any new remediation is needed.",
-    "The configured sources and prioritized MSRC detail selection are not exhaustive. A historical detail first captured today is not a newly issued patch. The December 28 snapshot is the comparison baseline.",
-    "Definition releases can occur multiple times daily; the published release time has no specified timezone. Verify the live definition version before operational use.",
-    "Public evidence does not establish device applicability, installation, reboot state, exploitation within an environment, or compliance."
+    "The Outlook article date precedes its first appearance in this collector. The new observation is not a December 30 software release or confirmation that all deployments are affected.",
+    "Defender's live download listing already shows a newer definition than the captured observation. Microsoft's release-time displays differ for the captured version and do not identify a timezone; the calendar date and version are corroborated.",
+    "Public information and successful source collection cannot establish device installation, applicability, compliance, or the absence of outstanding issues. Verify servicing track and applicable release notes before action."
   ]
 }
