@@ -6,11 +6,10 @@ import json
 import os
 
 ET = ZoneInfo("America/New_York")
-PRIMARY_CRON = "37 6 * * *"
 
 
 def needs_refresh(snapshot, event_kind, event_schedule, now, required_source_ids=None):
-    if event_kind != "schedule" or event_schedule == PRIMARY_CRON:
+    if event_kind != "schedule":
         return True
     try:
         today = now.astimezone(ET).date().isoformat()
