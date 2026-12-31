@@ -2,12 +2,15 @@ name: Refresh and publish Patch Intelligence
 
 on:
   schedule:
-    # Primary collection and two conditional retries; Eastern time follows DST.
-    - cron: '37 6 * * *'
+    # Spaced collection opportunities; skip when today's complete snapshot exists.
+    # Eastern time follows DST. GitHub may delay scheduled runs.
+    - cron: '37 4 * * *'
       timezone: America/New_York
-    - cron: '53 6 * * *'
+    - cron: '23 6 * * *'
       timezone: America/New_York
-    - cron: '7 7 * * *'
+    - cron: '43 8 * * *'
+      timezone: America/New_York
+    - cron: '17 12 * * *'
       timezone: America/New_York
   workflow_dispatch:
   push:
