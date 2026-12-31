@@ -1,27 +1,55 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-30T21:01:55.713Z",
-  "snapshot_generated_at": "2026-12-30T18:41:12Z",
-  "status": "ok",
-  "summary": "December 30: all 24 configured Microsoft public-source checks passed. The snapshot retains 832 records, compared with 830 on December 29. Two new observations merit attention: a classic Outlook Address Book issue affecting a specific attachment workflow, and a Defender security intelligence refresh. No other new or revised records were observed, including standard and Hotpatch Windows 11 24H2/25H2/26H2 releases, tracked Windows release-health issues, Office release histories, .NET and .NET Framework packages, MSRC advisories and Intune public service notes. This is limited to the monitored evidence, not an all-clear for deployment.",
+  "generated_at": "2026-12-31T21:02:11.217Z",
+  "snapshot_generated_at": "2026-12-31T14:11:14Z",
+  "status": "partial",
+  "summary": "December 31 (Eastern): compared with December 30, the 833-record snapshot has one newly observed Defender definition and three revised MSRC Windows 11 Important-severity index records. All 24 configured collector checks succeeded. The MSRC membership lists did not change; Microsoft's monthly release metadata corroborates a document revision, but the individual advisory changes could not be independently resolved. No other new or revised tracked records were observed: standard and Hotpatch releases, Windows release-health issues, Microsoft 365 Apps and Office 2021/2024 histories, .NET/.NET Framework, and Intune public service notes were unchanged. Continue checking existing deployment issues and servicing-track applicability; this is not an all-clear.",
   "bullets": [
     {
-      "text": "Classic Outlook for Microsoft 365: Microsoft Support's December 29 article is newly captured on December 30 and remains under investigation. Starting with Microsoft 365 Apps Version 2611, invoking File Explorer's Send to > Mail recipient workflow can cause an error when the user opens the Address Book via the To, Cc or Bcc buttons in the resulting message. Microsoft offers two workarounds: enter addresses directly, or save the message as a draft, close it, then reopen it and select recipients. Help desks should distinguish this specific workflow from a general mail or Address Book outage. No fixed build, KB, CVE, or device restart requirement is identified in the source; applicability to retail/LTSC Office, new Outlook, or specific channels is not established.",
+      "text": "Defender Antivirus security intelligence (KB2267602): December 31's captured definition is 1.469.56.0, up from 1.469.44.0 captured December 30. Microsoft's download listing and changelog corroborate 1.469.56.0 and its release date. The captured engine (1.1.26110.12) and platform (4.18.26110.10) are unchanged. Treat this as a definition refresh, not a new engine/platform rollout; verify signature freshness on applicable Defender Antivirus endpoints. The live listing has moved beyond the snapshot. No device restart requirement for the captured package was independently established.",
       "record_ids": [
-        "office-outlook:d3f346471c50a69efea4defc"
+        "defender:e78e57bc360458dfeca40660",
+        "defender:934931eada0cf5cf32bd3e79"
       ]
     },
     {
-      "text": "Defender Antivirus security intelligence (KB2267602): the December 30 collection observed definition 1.469.44.0, versus 1.469.20.0 on December 29. The Microsoft changelog confirms both versions and today's release date. The snapshot reports unchanged engine 1.1.26110.12 and platform 4.18.26110.10; this is not evidence of a new engine or platform update since yesterday. Verify signature freshness on applicable Defender Antivirus endpoints and use the live Microsoft download page for the current revision. An exact restart requirement is not established.",
+      "text": "MSRC: the December Important-severity indexes for Windows 11 24H2, 25H2 and 26H2 were revised in today's collection; their recorded update date advanced from December 29 to December 30. Comparing the complete CVE ID sets with yesterday shows no additions or removals (687, 687 and 672, respectively; groups overlap). Microsoft's December update document metadata reports a revision at 01:20 UTC December 31 (December 30 Eastern). The full CVRF detail was not independently retrievable, so the specific changed advisories, exploitation or disclosure status, relevant KBs, builds, applicability and restart requirements are not established. Do not interpret the index revisions as new CVEs or a new cumulative update; review individual MSRC advisory revisions before changing remediation priorities.",
       "record_ids": [
-        "defender:934931eada0cf5cf32bd3e79",
-        "defender:46f06e6be494b49a6a92544d"
+        "msrc:2e9d862f46ef72ed228a50a2",
+        "msrc:d5849bff2f87e0c8c02c9b4d",
+        "msrc:31ebebe49200f29d919e752a"
+      ]
+    },
+    {
+      "text": "Windows servicing context (unchanged, not a new release): Microsoft lists standard non-security OOB KB5143899 dated December 11, builds 26100.10253/26200.10253/26300.10253 for 24H2/25H2/26H2 respectively (24H2 Enterprise/Education; 25H2 and 26H2 all editions in the linked KB). Hotpatch non-security OOB KB5144098 dated December 14 is separate: 26100.10191/26200.10191/26300.10191. Microsoft specifies no restart for that Hotpatch installation and a prior baseline KB5127648; confirm eligibility, policy and prerequisites. The standard OOB article did not establish an exact restart requirement in this check; do not apply the Hotpatch no-restart statement to standard servicing or baseline installations.",
+      "record_ids": [
+        "win-release:34379862037aae95a01255ca",
+        "win-release:88606f4bf35c24350b11db1d",
+        "win-release:b40bbdef64048cd3bc7aeece",
+        "win-hotpatch-support:70f4575e134fcfd75641307d",
+        "win-hotpatch-support:794f75daf300c13e39d7ce01",
+        "win-hotpatch-support:98c335d41639eddff5702aaf"
+      ]
+    },
+    {
+      "text": "Windows release health (existing issue, unchanged): Microsoft still marks the 0x800f081f installation failure associated with December 8 KB5135566 (24H2/25H2/26H2 builds 26100.10248/26200.10248/26300.10248) as Mitigated, last updated December 18. Some devices that installed the October preview KB5127936 subsequently encounter this error; Microsoft describes automatic Windows Update repair and a recovery option if repair does not run. A future update is expected to address the underlying problem. Check applicable failed installations rather than treating mitigation as a permanent resolution; repair-specific restart requirements are not established here.",
+      "record_ids": [
+        "win-24h2:d133f16011353e92c2e6c43f",
+        "win-25h2:d133f16011353e92c2e6c43f",
+        "win-26h2:d133f16011353e92c2e6c43f"
+      ]
+    },
+    {
+      "text": "Office follow-up (unchanged since December 30 collection): the December 29 Microsoft Support notice remains Investigating for classic Outlook for Microsoft 365 starting in Version 2611. The Address Book can fail when composing a message via File Explorer's Send to > Mail recipient action. Use manually entered recipient addresses or reopen a saved draft to select recipients. The article identifies no fixed build, KB, CVE or device restart requirement; it does not establish impact on new Outlook or retail/LTSC Office. This is an existing help-desk consideration, not a new Office release today.",
+      "record_ids": [
+        "office-outlook:d3f346471c50a69efea4defc"
       ]
     }
   ],
   "caveats": [
-    "The Outlook article date precedes its first appearance in this collector. The new observation is not a December 30 software release or confirmation that all deployments are affected.",
-    "Defender's live download listing already shows a newer definition than the captured observation. Microsoft's release-time displays differ for the captured version and do not identify a timezone; the calendar date and version are corroborated.",
-    "Public information and successful source collection cannot establish device installation, applicability, compliance, or the absence of outstanding issues. Verify servicing track and applicable release notes before action."
+    "Collector coverage is complete (24/24); interpretation is partial because the full MSRC CVRF details could not be independently retrieved. The aggregate membership comparison is exact across the two captured snapshots, not a CVE-level assessment.",
+    "Defender source release times differ between Microsoft's download listing and changelog; timezone is not specified. Use the corroborated date and version, not the displayed time, and consult the current official download page.",
+    "MSRC coverage is scoped to the current and prior month with bounded individual-advisory detail. Index counts overlap across Windows versions and are not additive; a metadata revision alone does not establish changes in severity or exploitability.",
+    "Unchanged records and successful public collection cannot establish endpoint installation, compliance, individual applicability, tenant service health, or absence of other issues. Check official release notes and the actual servicing path before deployment."
   ]
 }
