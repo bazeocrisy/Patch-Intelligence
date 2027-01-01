@@ -1,55 +1,46 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T21:02:11.217Z",
-  "snapshot_generated_at": "2026-12-31T14:11:14Z",
+  "generated_at": "2027-01-01T21:02:07Z",
+  "snapshot_generated_at": "2027-01-01T17:40:56Z",
   "status": "partial",
-  "summary": "December 31 (Eastern): compared with December 30, the 833-record snapshot has one newly observed Defender definition and three revised MSRC Windows 11 Important-severity index records. All 24 configured collector checks succeeded. The MSRC membership lists did not change; Microsoft's monthly release metadata corroborates a document revision, but the individual advisory changes could not be independently resolved. No other new or revised tracked records were observed: standard and Hotpatch releases, Windows release-health issues, Microsoft 365 Apps and Office 2021/2024 histories, .NET/.NET Framework, and Intune public service notes were unchanged. Continue checking existing deployment issues and servicing-track applicability; this is not an all-clear.",
+  "summary": "January 1 afternoon snapshot compared with December 31, 2026: seven records were added, with no observed revisions to existing release or issue records. Defender security intelligence advanced; the other six additions are December 8 MSRC product-level details for five CVEs already represented in the previous snapshot, not new January patches or newly disclosed vulnerabilities. All 24 registered collector checks succeeded. No new or revised Windows 11 24H2, 25H2 or 26H2 standard cumulative updates, Hotpatch updates, Windows release-health issues, Office channel releases, .NET/.NET Framework updates or Intune records were observed in this comparison. Keep standard and Hotpatch deployment tracks distinct and confirm version-specific eligibility and existing known issues before changing rollout plans. Independent advisory verification was incomplete; this is not an all-clear.",
   "bullets": [
     {
-      "text": "Defender Antivirus security intelligence (KB2267602): December 31's captured definition is 1.469.56.0, up from 1.469.44.0 captured December 30. Microsoft's download listing and changelog corroborate 1.469.56.0 and its release date. The captured engine (1.1.26110.12) and platform (4.18.26110.10) are unchanged. Treat this as a definition refresh, not a new engine/platform rollout; verify signature freshness on applicable Defender Antivirus endpoints. The live listing has moved beyond the snapshot. No device restart requirement for the captured package was independently established.",
+      "text": "Defender: January 1 security intelligence KB2267602 reached version 1.469.74.0 at collection, up from 1.469.56.0 on December 31. Engine 1.1.26110.12 and platform 4.18.26110.10 were unchanged in the two snapshots. Microsoft’s intelligence changelog corroborates the intelligence version; the live listing has since advanced. Check signature freshness through the configured Defender update channel rather than treating this as an engine or platform upgrade. A restart requirement was not established for this record.",
       "record_ids": [
-        "defender:e78e57bc360458dfeca40660",
-        "defender:934931eada0cf5cf32bd3e79"
+        "defender:6f44482ac4add17c04b5a68c",
+        "defender:e78e57bc360458dfeca40660"
       ]
     },
     {
-      "text": "MSRC: the December Important-severity indexes for Windows 11 24H2, 25H2 and 26H2 were revised in today's collection; their recorded update date advanced from December 29 to December 30. Comparing the complete CVE ID sets with yesterday shows no additions or removals (687, 687 and 672, respectively; groups overlap). Microsoft's December update document metadata reports a revision at 01:20 UTC December 31 (December 30 Eastern). The full CVRF detail was not independently retrievable, so the specific changed advisories, exploitation or disclosure status, relevant KBs, builds, applicability and restart requirements are not established. Do not interpret the index revisions as new CVEs or a new cumulative update; review individual MSRC advisory revisions before changing remediation priorities.",
+      "text": "Office LTSC: newly collected December 8, 2026 details for Visio RCE CVE-2026-130098 identify LTSC 2024 and LTSC 2021 (32/64-bit editions); the snapshot records Microsoft Critical severity and CVSS 9.8. Microsoft Office security release notes corroborate the December 8 Visio CVE and the volume-licensed LTSC builds 17932.21216 (2024) and 14334.21116 (2021). Verify the applicable installed LTSC servicing channel and December patch level; do not substitute retail or Microsoft 365 builds. Exact advisory severity/affected-product details were not independently accessible, and no restart requirement is confirmed. This is historical detail, not a new release.",
       "record_ids": [
-        "msrc:2e9d862f46ef72ed228a50a2",
-        "msrc:d5849bff2f87e0c8c02c9b4d",
-        "msrc:31ebebe49200f29d919e752a"
+        "msrc:91cbccb1e33d3346587ce4ad",
+        "msrc:76371149aab2e769f04b1fab",
+        "office-security:e73cd6c56507ff3ae69b8784",
+        "office-security:8067c730b7db8786db8a487d",
+        "office-security:3d965040e5b6d4de9378a59d"
       ]
     },
     {
-      "text": "Windows servicing context (unchanged, not a new release): Microsoft lists standard non-security OOB KB5143899 dated December 11, builds 26100.10253/26200.10253/26300.10253 for 24H2/25H2/26H2 respectively (24H2 Enterprise/Education; 25H2 and 26H2 all editions in the linked KB). Hotpatch non-security OOB KB5144098 dated December 14 is separate: 26100.10191/26200.10191/26300.10191. Microsoft specifies no restart for that Hotpatch installation and a prior baseline KB5127648; confirm eligibility, policy and prerequisites. The standard OOB article did not establish an exact restart requirement in this check; do not apply the Hotpatch no-restart statement to standard servicing or baseline installations.",
+      "text": "Mobile Office: three newly collected December 8 advisory details map CVE-2026-141667, CVE-2026-141668 and CVE-2026-141578 to Office for Android in the snapshot. Microsoft’s December Office security notes list all three CVEs, but the individual Android affected range, remediation build, exploitation status and restart fields could not be independently confirmed. Review managed mobile app update compliance separately; the Windows imaging/graphics names alone do not establish applicability to a Windows desktop build. These are historical records, not new disclosures.",
       "record_ids": [
-        "win-release:34379862037aae95a01255ca",
-        "win-release:88606f4bf35c24350b11db1d",
-        "win-release:b40bbdef64048cd3bc7aeece",
-        "win-hotpatch-support:70f4575e134fcfd75641307d",
-        "win-hotpatch-support:794f75daf300c13e39d7ce01",
-        "win-hotpatch-support:98c335d41639eddff5702aaf"
+        "msrc:7bc961353df5cd010cc898e6",
+        "msrc:6f75e10f527c1f68e0d41de5",
+        "msrc:5fc0a014845ef51ee0e78443",
+        "office-security:2c16581cc0bd5b95705fed30"
       ]
     },
     {
-      "text": "Windows release health (existing issue, unchanged): Microsoft still marks the 0x800f081f installation failure associated with December 8 KB5135566 (24H2/25H2/26H2 builds 26100.10248/26200.10248/26300.10248) as Mitigated, last updated December 18. Some devices that installed the October preview KB5127936 subsequently encounter this error; Microsoft describes automatic Windows Update repair and a recovery option if repair does not run. A future update is expected to address the underlying problem. Check applicable failed installations rather than treating mitigation as a permanent resolution; repair-specific restart requirements are not established here.",
+      "text": "Legacy Office: the newly collected December advisory detail for CVE-2026-64918 maps to Office 2016 and 2019 in the snapshot. Microsoft’s KB5002916 article includes that CVE and is dated September 8, 2026, not December 8 or January 1; its download package applies to MSI-based Office 2016, not Click-to-Run. The snapshot’s product-specific remediation build and restart indicators and Office 2019 applicability were not independently confirmed. Review legacy installations and migration plans; do not infer renewed product support or a fresh January patch from this record.",
       "record_ids": [
-        "win-24h2:d133f16011353e92c2e6c43f",
-        "win-25h2:d133f16011353e92c2e6c43f",
-        "win-26h2:d133f16011353e92c2e6c43f"
-      ]
-    },
-    {
-      "text": "Office follow-up (unchanged since December 30 collection): the December 29 Microsoft Support notice remains Investigating for classic Outlook for Microsoft 365 starting in Version 2611. The Address Book can fail when composing a message via File Explorer's Send to > Mail recipient action. Use manually entered recipient addresses or reopen a saved draft to select recipients. The article identifies no fixed build, KB, CVE or device restart requirement; it does not establish impact on new Outlook or retail/LTSC Office. This is an existing help-desk consideration, not a new Office release today.",
-      "record_ids": [
-        "office-outlook:d3f346471c50a69efea4defc"
+        "msrc:94f266a0587a0abf9b48bf9a"
       ]
     }
   ],
   "caveats": [
-    "Collector coverage is complete (24/24); interpretation is partial because the full MSRC CVRF details could not be independently retrieved. The aggregate membership comparison is exact across the two captured snapshots, not a CVE-level assessment.",
-    "Defender source release times differ between Microsoft's download listing and changelog; timezone is not specified. Use the corroborated date and version, not the displayed time, and consult the current official download page.",
-    "MSRC coverage is scoped to the current and prior month with bounded individual-advisory detail. Index counts overlap across Windows versions and are not additive; a metadata revision alone does not establish changes in severity or exploitability.",
-    "Unchanged records and successful public collection cannot establish endpoint installation, compliance, individual applicability, tenant service health, or absence of other issues. Check official release notes and the actual servicing path before deployment."
+    "Collector coverage is 24/24, but individual MSRC advisory pages did not expose the full product-specific detail during independent verification. Unconfirmed applicability, restart, exploit/disclosure and severity fields are not operational instructions.",
+    "The MSRC collection window rolled from November/December to December/January; older records and some Office history entries no longer observed in the current pull are not evidence of withdrawal, resolution or reduced risk.",
+    "The Defender source's displayed release time has no specified timezone; the date and intelligence version are used instead. The live feed can advance after this snapshot."
   ]
 }
